@@ -212,6 +212,106 @@ function drawChest(g: Phaser.GameObjects.Graphics, open: boolean): void {
   }
 }
 
+function drawShip(g: Phaser.GameObjects.Graphics): void {
+  // Hull.
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillPoints(toPointArray([18, 96, 162, 96, 146, 132, 34, 132]), true);
+  g.fillStyle(PALETTE.wood, 1);
+  g.fillPoints(toPointArray([22, 100, 158, 100, 144, 126, 36, 126]), true);
+  g.fillStyle(PALETTE.woodLight, 1);
+  g.fillRect(18, 92, 144, 6);
+  g.fillStyle(PALETTE.gold, 1);
+  g.fillRect(24, 104, 132, 5);
+  for (const x of [55, 90, 125]) {
+    g.fillStyle(PALETTE.gold, 1);
+    g.fillCircle(x, 116, 4);
+    g.fillStyle(PALETTE.woodDark, 1);
+    g.fillCircle(x, 116, 2);
+  }
+  // Masts.
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRect(86, 16, 6, 80);
+  g.fillRect(128, 30, 5, 66);
+  // Sails.
+  g.fillStyle(PALETTE.cream, 1);
+  g.fillPoints(toPointArray([92, 22, 150, 30, 150, 56, 92, 52]), true);
+  g.fillPoints(toPointArray([92, 58, 150, 64, 150, 90, 92, 86]), true);
+  g.fillPoints(toPointArray([133, 36, 170, 42, 170, 64, 133, 60]), true);
+  g.fillStyle(PALETTE.parchment, 1);
+  g.fillRect(92, 53, 58, 3);
+  // Jolly Roger on the main sail.
+  g.fillStyle(PALETTE.black, 1);
+  g.fillCircle(120, 39, 7);
+  g.fillRect(114, 45, 12, 4);
+  g.fillStyle(PALETTE.cream, 1);
+  g.fillCircle(117, 38, 1.6);
+  g.fillCircle(123, 38, 1.6);
+  // Flag.
+  g.fillStyle(PALETTE.black, 1);
+  g.fillRect(92, 8, 24, 12);
+  g.fillStyle(PALETTE.white, 1);
+  g.fillCircle(102, 13, 3);
+  g.fillRect(99, 16, 6, 2);
+}
+
+function drawCloud(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(PALETTE.white, 1);
+  g.fillCircle(40, 42, 24);
+  g.fillCircle(72, 30, 30);
+  g.fillCircle(104, 42, 24);
+  g.fillRect(40, 40, 64, 22);
+  g.fillStyle(0xd7e3f4, 1);
+  g.fillRect(40, 58, 64, 4);
+}
+
+function drawGull(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0x21384f, 1);
+  g.fillPoints(toPointArray([1, 11, 9, 2, 13, 10]), true);
+  g.fillPoints(toPointArray([13, 10, 18, 2, 28, 11]), true);
+  g.fillRect(12, 9, 6, 3);
+}
+
+function drawIsland(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0xe7c98f, 1);
+  g.fillEllipse(85, 94, 154, 32);
+  g.fillStyle(0x3f7d3f, 1);
+  g.fillEllipse(85, 78, 98, 46);
+  g.fillStyle(0x2f5f2f, 1);
+  g.fillEllipse(66, 84, 44, 26);
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRect(112, 40, 8, 46);
+  g.fillStyle(0x4ea24e, 1);
+  g.fillPoints(toPointArray([116, 40, 80, 30, 94, 48]), true);
+  g.fillPoints(toPointArray([116, 40, 152, 30, 138, 48]), true);
+  g.fillPoints(toPointArray([116, 40, 98, 16, 118, 30]), true);
+  g.fillPoints(toPointArray([116, 40, 134, 16, 114, 30]), true);
+  g.fillStyle(0x6fb86f, 1);
+  g.fillCircle(116, 40, 5);
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillCircle(110, 45, 3);
+  g.fillCircle(122, 45, 3);
+}
+
+function drawParrot(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0x2e8bff, 1);
+  g.fillPoints(toPointArray([18, 34, 30, 32, 26, 52]), true); // tail
+  g.fillStyle(PALETTE.red, 1);
+  g.fillEllipse(21, 28, 26, 32); // body
+  g.fillStyle(0x2e8bff, 1);
+  g.fillEllipse(26, 30, 14, 22); // wing
+  g.fillStyle(PALETTE.red, 1);
+  g.fillCircle(16, 14, 11); // head
+  g.fillStyle(PALETTE.white, 1);
+  g.fillCircle(13, 12, 4); // eye patch
+  g.fillStyle(PALETTE.black, 1);
+  g.fillCircle(13, 12, 2); // eye
+  g.fillStyle(PALETTE.gold, 1);
+  g.fillPoints(toPointArray([7, 11, 7, 20, 0, 15]), true); // beak
+  g.fillStyle(PALETTE.goldDark, 1);
+  g.fillRect(15, 44, 3, 8);
+  g.fillRect(24, 44, 3, 8);
+}
+
 export function buildTextures(scene: Phaser.Scene): void {
   const make = (
     key: string,
@@ -234,6 +334,11 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.coin, 44, 44, (g) => drawCoin(g, 44));
   make(TEXTURES.chest, 120, 100, (g) => drawChest(g, false));
   make(TEXTURES.chestOpen, 120, 100, (g) => drawChest(g, true));
+  make(TEXTURES.ship, 180, 140, drawShip);
+  make(TEXTURES.cloud, 144, 66, drawCloud);
+  make(TEXTURES.gull, 30, 16, drawGull);
+  make(TEXTURES.island, 170, 110, drawIsland);
+  make(TEXTURES.parrot, 44, 54, drawParrot);
 }
 
 export function addBackground(scene: Phaser.Scene): void {
@@ -259,5 +364,154 @@ export function addBackground(scene: Phaser.Scene): void {
   for (let i = 0; i < 5; i++) {
     const y = GAME_HEIGHT * 0.58 + i * 26;
     g.fillRect(0, y, GAME_WIDTH, 4);
+  }
+
+  spawnIsland(scene);
+  spawnClouds(scene);
+  spawnShips(scene);
+  spawnGulls(scene);
+}
+
+function spawnIsland(scene: Phaser.Scene): void {
+  scene.add.image(GAME_WIDTH - 128, 304, TEXTURES.island).setDepth(-80).setScale(0.95);
+}
+
+function spawnClouds(scene: Phaser.Scene): void {
+  scene.add.image(230, 80, TEXTURES.cloud).setDepth(-70).setAlpha(0.92);
+  scene.add.image(620, 120, TEXTURES.cloud).setDepth(-70).setScale(0.8).setAlpha(0.9);
+
+  const drifters = [
+    { y: 60, scale: 0.9, duration: 48000, delay: 0 },
+    { y: 150, scale: 0.7, duration: 62000, delay: 16000 },
+  ];
+  for (const c of drifters) {
+    const cloud = scene.add
+      .image(-160, c.y, TEXTURES.cloud)
+      .setDepth(-70)
+      .setScale(c.scale)
+      .setAlpha(0.9);
+    scene.tweens.add({
+      targets: cloud,
+      x: GAME_WIDTH + 160,
+      duration: c.duration,
+      delay: c.delay,
+      repeat: -1,
+      ease: "Linear",
+    });
+  }
+}
+
+function spawnShips(scene: Phaser.Scene): void {
+  const ships = [
+    { y: 372, scale: 0.5, duration: 40000, delay: 0, rightward: true },
+    { y: 392, scale: 0.42, duration: 54000, delay: 7000, rightward: false },
+  ];
+  for (const s of ships) {
+    const fromX = s.rightward ? -180 : GAME_WIDTH + 180;
+    const toX = s.rightward ? GAME_WIDTH + 180 : -180;
+    const ship = scene.add
+      .image(fromX, s.y, TEXTURES.ship)
+      .setDepth(-60)
+      .setScale(s.scale)
+      .setAlpha(0.95)
+      .setFlipX(!s.rightward);
+    scene.tweens.add({
+      targets: ship,
+      x: toX,
+      duration: s.duration,
+      delay: s.delay,
+      repeat: -1,
+      ease: "Linear",
+    });
+    scene.tweens.add({
+      targets: ship,
+      y: s.y - 5,
+      duration: 1700,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    scene.tweens.add({
+      targets: ship,
+      angle: { from: -2.5, to: 2.5 },
+      duration: 2400,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+  }
+}
+
+export function coinBurst(scene: Phaser.Scene, x: number, y: number, count = 14): void {
+  for (let i = 0; i < count; i++) {
+    const key = i % 2 === 0 ? TEXTURES.coin : TEXTURES.star;
+    const particle = scene.add.image(x, y, key).setDepth(50).setScale(0.7);
+    const angle = (Math.PI * 2 * i) / count;
+    const dist = 120 + (i % 3) * 30;
+    scene.tweens.add({
+      targets: particle,
+      x: x + Math.cos(angle) * dist,
+      y: y + Math.sin(angle) * dist - 40,
+      angle: 360,
+      alpha: 0,
+      scale: 0.2,
+      duration: 850,
+      ease: "Cubic.easeOut",
+      onComplete: () => particle.destroy(),
+    });
+  }
+}
+
+export function addParrot(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  scale = 1.1,
+): Phaser.GameObjects.Image {
+  const parrot = scene.add.image(x, y, TEXTURES.parrot).setScale(scale);
+  scene.tweens.add({
+    targets: parrot,
+    y: y - 6,
+    duration: 900,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+  scene.tweens.add({
+    targets: parrot,
+    angle: { from: -5, to: 5 },
+    duration: 1300,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+  return parrot;
+}
+
+function spawnGulls(scene: Phaser.Scene): void {
+  const gulls = [
+    { y: 96, scale: 1.4, duration: 24000, delay: 2000 },
+    { y: 128, scale: 1.1, duration: 30000, delay: 11000 },
+    { y: 70, scale: 1.2, duration: 27000, delay: 19000 },
+  ];
+  for (const data of gulls) {
+    const gull = scene.add.image(-40, data.y, TEXTURES.gull).setDepth(-55).setScale(data.scale);
+    scene.tweens.add({
+      targets: gull,
+      x: GAME_WIDTH + 40,
+      y: data.y - 24,
+      duration: data.duration,
+      delay: data.delay,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    scene.tweens.add({
+      targets: gull,
+      scaleY: { from: data.scale, to: data.scale * 0.5 },
+      duration: 320,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
   }
 }

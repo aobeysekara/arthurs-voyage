@@ -48,6 +48,11 @@ export const TEXTURES = {
   speaker: "speaker",
   telescope: "telescope",
   woodButton: "wood-button",
+  ship: "ship",
+  cloud: "cloud",
+  gull: "gull",
+  island: "island",
+  parrot: "parrot",
 } as const;
 
 export const SCENES = {

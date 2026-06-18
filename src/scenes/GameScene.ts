@@ -12,7 +12,7 @@ import type { WordItem } from "../data/words";
 import { LEVELS, wordFor } from "../data/words";
 import { distractorLetters, lettersFor, selectWords } from "../core/words";
 import { shuffle } from "../core/shuffle";
-import { addBackground } from "../objects/artwork";
+import { addBackground, addParrot, coinBurst } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
@@ -69,6 +69,7 @@ export class GameScene extends Phaser.Scene {
     this.banner = pixelText(this, GAME_WIDTH / 2, 250, UI_STRINGS.spellTheWord, 22, "#f6e7c1");
 
     this.arthur = new Arthur(this, 110, 430, 1.25);
+    addParrot(this, 170, 372);
 
     iconButton(this, 70, 44, "⬅", () => this.scene.start(SCENES.level), 64);
     iconButton(this, GAME_WIDTH / 2 + 220, 180, "🔊", () => this.speakWord(), 64);
@@ -182,6 +183,7 @@ export class GameScene extends Phaser.Scene {
     this.stars += 1;
     this.scoreText.setText(`${this.stars}`);
     this.progressDots[this.index]?.setAlpha(1);
+    coinBurst(this, GAME_WIDTH / 2, 340);
     this.flyCoin();
     this.time.delayedCall(1400, () => this.nextRound());
   }
