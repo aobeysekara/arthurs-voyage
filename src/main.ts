@@ -2,6 +2,7 @@
 import Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH, PALETTE } from "./config";
 import { BootScene } from "./scenes/BootScene";
+import { LoadingScene } from "./scenes/LoadingScene";
 import { TitleScene } from "./scenes/TitleScene";
 import { LanguageSelectScene } from "./scenes/LanguageSelectScene";
 import { LevelSelectScene } from "./scenes/LevelSelectScene";
@@ -21,6 +22,7 @@ const game = new Phaser.Game({
   },
   scene: [
     BootScene,
+    LoadingScene,
     TitleScene,
     LanguageSelectScene,
     LevelSelectScene,

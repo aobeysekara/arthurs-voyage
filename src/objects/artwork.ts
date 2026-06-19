@@ -353,6 +353,64 @@ function drawFlag(g: Phaser.GameObjects.Graphics): void {
   g.lineBetween(35, 25, 15, 33);
 }
 
+function drawFighter(g: Phaser.GameObjects.Graphics, coat: number, bandana: number): void {
+  const skin = 0xe7b483;
+  const trousers = 0x33405a;
+  // Legs (lunge) and boots.
+  g.fillStyle(trousers, 1);
+  g.fillRect(38, 98, 13, 26);
+  g.fillRect(58, 102, 13, 22);
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRect(34, 122, 19, 9);
+  g.fillRect(56, 120, 21, 9);
+  // Coat.
+  g.fillStyle(coat, 1);
+  g.fillRoundedRect(34, 62, 40, 42, 9);
+  g.fillStyle(PALETTE.goldDark, 0.9);
+  g.fillPoints(toPointArray([37, 62, 45, 62, 70, 100, 62, 100]), true); // sash
+  g.fillStyle(PALETTE.black, 1);
+  g.fillRect(34, 93, 40, 7);
+  g.fillStyle(PALETTE.gold, 1);
+  g.fillRect(50, 93, 8, 7);
+  // Sword arm (raised toward upper right).
+  g.fillStyle(coat, 1);
+  g.fillPoints(toPointArray([64, 58, 70, 64, 92, 52, 86, 46]), true);
+  g.fillStyle(skin, 1);
+  g.fillCircle(90, 49, 5);
+  // Sword.
+  g.fillStyle(PALETTE.gold, 1);
+  g.fillRect(85, 43, 10, 6);
+  g.fillStyle(0xb8c0c2, 1);
+  g.fillPoints(toPointArray([88, 47, 94, 49, 113, 24, 108, 20]), true);
+  // Head.
+  g.fillStyle(skin, 1);
+  g.fillCircle(54, 47, 13);
+  g.fillStyle(bandana, 1);
+  g.fillRect(41, 36, 27, 9);
+  g.fillPoints(toPointArray([41, 38, 41, 51, 27, 47]), true); // knot
+  g.fillStyle(PALETTE.black, 1);
+  g.fillRect(43, 44, 19, 2); // eyepatch strap
+  g.fillRect(46, 45, 9, 6); // eyepatch
+  g.fillCircle(60, 47, 2); // eye
+  g.fillStyle(0x7a3b2a, 1);
+  g.fillRect(52, 55, 9, 2); // mouth
+}
+
+function drawShark(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0x687a82, 1);
+  g.fillTriangle(2, 20, 16, 8, 16, 32); // tail
+  g.fillEllipse(38, 21, 58, 20); // body
+  g.fillStyle(0x97a4aa, 1);
+  g.fillEllipse(38, 27, 50, 9); // belly
+  g.fillStyle(0x556067, 1);
+  g.fillTriangle(34, 3, 46, 18, 26, 18); // dorsal fin
+  g.fillTriangle(42, 30, 54, 30, 46, 40); // pectoral fin
+  g.fillStyle(0xece2cb, 1);
+  g.fillTriangle(56, 23, 67, 20, 66, 27); // mouth
+  g.fillStyle(0x20180f, 1);
+  g.fillCircle(55, 15, 2.4); // eye
+}
+
 export function buildTextures(scene: Phaser.Scene): void {
   const make = (
     key: string,
@@ -383,6 +441,9 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);
+  make(TEXTURES.fighterA, 120, 132, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
+  make(TEXTURES.fighterB, 120, 132, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
+  make(TEXTURES.shark, 72, 40, drawShark);
 }
 
 export function buildBackground(scene: Phaser.Scene, L: Layout): void {

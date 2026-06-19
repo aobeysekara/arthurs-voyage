@@ -57,10 +57,14 @@ export const TEXTURES = {
   fish: "fish",
   barrel: "barrel",
   flag: "flag",
+  fighterA: "fighter-a",
+  fighterB: "fighter-b",
+  shark: "shark",
 } as const;
 
 export const SCENES = {
   boot: "BootScene",
+  loading: "LoadingScene",
   title: "TitleScene",
   language: "LanguageSelectScene",
   level: "LevelSelectScene",
