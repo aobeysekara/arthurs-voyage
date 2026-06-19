@@ -3,7 +3,9 @@ import { UI_STRINGS } from "../i18n/languages";
 import { addFlagpole, addParrot } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { SeaScene } from "./SeaScene";
-import { pixelText, signboard, textButton } from "../ui/widgets";
+import { gameState } from "../state/gameState";
+import { setMusicMuted } from "../audio/music";
+import { iconButton, pixelText, signboard, textButton } from "../ui/widgets";
 
 export class TitleScene extends SeaScene {
   constructor() {
@@ -21,6 +23,11 @@ export class TitleScene extends SeaScene {
     pixelText(this, L.cx, ty + L.safeH * 0.17, UI_STRINGS.subtitle, titleSize * 0.44, "#e0d2aa");
 
     addFlagpole(this, L.left + L.safeW * 0.88, L.h * 0.56, L.safeH * 0.3, L.s);
+    iconButton(this, L.right - 40 * L.s, L.top + L.safeH * 0.34, gameState.muted ? "🔇" : "🔊", () => {
+      gameState.muted = !gameState.muted;
+      setMusicMuted(gameState.muted);
+      this.scene.restart();
+    }, 56 * L.s);
     new Arthur(this, L.cx, L.cy + L.safeH * 0.08, 1.7 * L.s);
     addParrot(this, L.cx + 150 * L.s, L.cy - L.safeH * 0.02, 1.35 * L.s);
 

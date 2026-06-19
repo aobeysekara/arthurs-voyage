@@ -12,6 +12,7 @@ import { WordSlot } from "../objects/WordSlot";
 import { SeaScene } from "./SeaScene";
 import { gameState, recordStars } from "../state/gameState";
 import { speak, speakCheer, speakTryAgain } from "../audio/speech";
+import { setMusicMuted } from "../audio/music";
 import { iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
@@ -111,6 +112,7 @@ export class GameScene extends SeaScene {
 
   private toggleMute(): void {
     gameState.muted = !gameState.muted;
+    setMusicMuted(gameState.muted);
     this.scene.restart();
   }
 
