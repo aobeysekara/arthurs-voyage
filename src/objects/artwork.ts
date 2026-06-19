@@ -446,16 +446,60 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.shark, 72, 40, drawShark);
 }
 
+function mix(c1: number, c2: number, t: number): number {
+  const r1 = (c1 >> 16) & 0xff;
+  const g1 = (c1 >> 8) & 0xff;
+  const b1 = c1 & 0xff;
+  const r = Math.round(r1 + (((c2 >> 16) & 0xff) - r1) * t);
+  const gg = Math.round(g1 + (((c2 >> 8) & 0xff) - g1) * t);
+  const b = Math.round(b1 + ((c2 & 0xff) - b1) * t);
+  return (r << 16) | (gg << 8) | b;
+}
+
+// Posterised colour bands with a checkerboard dither between them — classic 8-bit gradient.
+function posterise(
+  g: Phaser.GameObjects.Graphics,
+  top: number,
+  height: number,
+  c1: number,
+  c2: number,
+  bands: number,
+  w: number,
+  cell: number,
+): void {
+  const bandH = height / bands;
+  const cols: number[] = [];
+  for (let i = 0; i < bands; i++) cols.push(mix(c1, c2, bands === 1 ? 0 : i / (bands - 1)));
+  for (let i = 0; i < bands; i++) {
+    g.fillStyle(cols[i], 1);
+    g.fillRect(0, Math.floor(top + i * bandH), w, Math.ceil(bandH) + 1);
+  }
+  for (let i = 0; i < bands - 1; i++) {
+    const by = Math.floor(top + (i + 1) * bandH);
+    g.fillStyle(cols[i + 1], 1);
+    for (let cx = 0; cx < w; cx += cell * 2) g.fillRect(cx, by - cell, cell, cell);
+    g.fillStyle(cols[i], 1);
+    for (let cx = cell; cx < w; cx += cell * 2) g.fillRect(cx, by, cell, cell);
+  }
+}
+
 export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   const { w, h, s } = L;
   const horizon = Math.round(h * 0.52);
+  const cell = 5;
 
   const g = scene.add.graphics().setDepth(-100);
-  // Sky.
-  g.fillStyle(PALETTE.skyTop, 1);
-  g.fillRect(0, 0, w, horizon);
-  g.fillStyle(PALETTE.skyBottom, 1);
-  g.fillRect(0, horizon * 0.5, w, horizon * 0.5);
+  posterise(g, 0, horizon, mix(PALETTE.skyTop, 0x232c40, 0.5), PALETTE.skyBottom, 5, w, cell);
+  posterise(g, horizon, h - horizon, PALETTE.seaTop, PALETTE.seaBottom, 5, w, cell);
+
+  // Pixel starfield in the upper sky.
+  g.fillStyle(PALETTE.cream, 0.7);
+  for (let i = 0; i < 26; i++) {
+    const sx = (i * 137 + 40) % w;
+    const sy = ((i * 89 + 30) % Math.floor(horizon * 0.6));
+    g.fillRect(sx, sy, 3, 3);
+  }
+
   // Sun, near the top-left.
   const sunX = L.left + 50 * s;
   const sunY = horizon * 0.42;
@@ -463,11 +507,7 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   g.fillCircle(sunX, sunY, 64 * s);
   g.fillStyle(PALETTE.sun, 1);
   g.fillCircle(sunX, sunY, 44 * s);
-  // Sea.
-  g.fillStyle(PALETTE.seaTop, 1);
-  g.fillRect(0, horizon, w, h - horizon);
-  g.fillStyle(PALETTE.seaBottom, 1);
-  g.fillRect(0, horizon + (h - horizon) * 0.45, w, (h - horizon) * 0.55);
+
   // Wave highlights.
   g.fillStyle(PALETTE.white, 0.1);
   const waveGap = Math.max(16, (h - horizon) / 7);
@@ -528,15 +568,31 @@ function spawnLeapingFish(scene: Phaser.Scene, L: Layout, horizon: number): void
 }
 
 export function addScanlines(scene: Phaser.Scene, L: Layout): void {
+  // Vignette: a soft dark gradient on every edge, built from thin fading strips.
+  const v = scene.add.graphics().setDepth(998);
+  const edge = Math.min(L.w, L.h) * 0.18;
+  const step = 3;
+  for (let k = 0; k < edge; k += step) {
+    const a = 0.5 * (1 - k / edge);
+    v.fillStyle(0x000000, a);
+    v.fillRect(0, k, L.w, step); // top
+    v.fillRect(0, L.h - k - step, L.w, step); // bottom
+    v.fillRect(k, 0, step, L.h); // left
+    v.fillRect(L.w - k - step, 0, step, L.h); // right
+  }
+
+  // Scanlines.
   const g = scene.add.graphics().setDepth(1000);
-  g.fillStyle(PALETTE.black, 0.1);
+  g.fillStyle(PALETTE.black, 0.13);
   for (let y = 0; y < L.h; y += 3) {
     g.fillRect(0, y, L.w, 1);
   }
-  // Soft vignette at the top and bottom edges for a CRT feel.
-  g.fillStyle(PALETTE.black, 0.16);
-  g.fillRect(0, 0, L.w, L.h * 0.05);
-  g.fillRect(0, L.h * 0.95, L.w, L.h * 0.05);
+
+  // CRT bezel: a chunky dark frame with a faint gold inner edge.
+  g.lineStyle(Math.max(8, 10 * L.s), 0x0a0806, 1);
+  g.strokeRoundedRect(3, 3, L.w - 6, L.h - 6, 26);
+  g.lineStyle(2, PALETTE.gold, 0.25);
+  g.strokeRoundedRect(11, 11, L.w - 22, L.h - 22, 20);
 }
 
 export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, height: number, scale: number): void {

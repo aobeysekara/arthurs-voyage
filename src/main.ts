@@ -20,6 +20,7 @@ const game = new Phaser.Game({
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: PALETTE.seaBottom,
+  pixelArt: true,
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: GAME_WIDTH,

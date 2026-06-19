@@ -43,5 +43,8 @@ export class TitleScene extends SeaScene {
       height: 88 * L.s,
       fontSize: 26 * L.s,
     });
+
+    const blink = pixelText(this, L.cx, btnY - L.safeH * 0.16, "★ PUSH START ★", 15 * L.s, "#e0d2aa");
+    this.time.addEvent({ delay: 520, loop: true, callback: () => blink.setVisible(!blink.visible) });
   }
 }
