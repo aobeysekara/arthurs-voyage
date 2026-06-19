@@ -14,7 +14,9 @@
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/core": "^8.4.0",
+    "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.4.0",
+    "@capacitor/status-bar": "^8.0.2",
     "phaser": "^3.80.1"
   },
   "devDependencies": {

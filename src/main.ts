@@ -11,6 +11,8 @@ import { RewardScene } from "./scenes/RewardScene";
 import { FightScene } from "./scenes/FightScene";
 import { setMusicMuted, startMusic } from "./audio/music";
 import { gameState } from "./state/gameState";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar } from "@capacitor/status-bar";
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -37,6 +39,10 @@ const game = new Phaser.Game({
 
 if (import.meta.env.DEV) {
   (window as unknown as { __game: Phaser.Game }).__game = game;
+}
+
+if (Capacitor.isNativePlatform()) {
+  void StatusBar.hide().catch(() => {});
 }
 
 // Browsers require a user gesture before audio can play; start the shanty on the first tap.

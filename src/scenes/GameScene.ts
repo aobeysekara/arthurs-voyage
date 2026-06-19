@@ -13,6 +13,7 @@ import { SeaScene } from "./SeaScene";
 import { gameState, recordStars } from "../state/gameState";
 import { speak, speakCheer, speakTryAgain } from "../audio/speech";
 import { setMusicMuted } from "../audio/music";
+import { success } from "../native/feedback";
 import { iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
@@ -220,6 +221,7 @@ export class GameScene extends SeaScene {
     this.progressDots[this.index]?.setAlpha(1);
     coinBurst(this, this.stageCx, this.slotY);
     this.flyCoin();
+    success();
     if (!gameState.muted) speakCheer();
     this.time.delayedCall(1400, () => this.nextRound());
   }

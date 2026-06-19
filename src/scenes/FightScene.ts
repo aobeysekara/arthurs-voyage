@@ -3,6 +3,7 @@ import { PALETTE, SCENES, TEXTURES } from "../config";
 import { Fighter } from "../objects/Fighter";
 import { SeaScene } from "./SeaScene";
 import { holdButton, iconButton, pixelText, textButton } from "../ui/widgets";
+import { impact } from "../native/feedback";
 
 interface FightData {
   twoPlayer?: boolean;
@@ -181,6 +182,7 @@ export class FightScene extends SeaScene {
     } else if (result === "hit") {
       this.spark(defender.sprite.x, defender.sprite.y - defender.sprite.displayHeight * 0.55, 0xe0c060);
       this.cameras.main.shake(130, 0.005);
+      impact();
     }
     this.updateBars();
     if (defender.koed) this.endRound(attacker);
