@@ -8,6 +8,7 @@ import { LanguageSelectScene } from "./scenes/LanguageSelectScene";
 import { LevelSelectScene } from "./scenes/LevelSelectScene";
 import { GameScene } from "./scenes/GameScene";
 import { RewardScene } from "./scenes/RewardScene";
+import { FightScene } from "./scenes/FightScene";
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -28,6 +29,7 @@ const game = new Phaser.Game({
     LevelSelectScene,
     GameScene,
     RewardScene,
+    FightScene,
   ],
 });
 

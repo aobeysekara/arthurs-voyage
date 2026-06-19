@@ -24,10 +24,16 @@ export class TitleScene extends SeaScene {
     new Arthur(this, L.cx, L.cy + L.safeH * 0.08, 1.7 * L.s);
     addParrot(this, L.cx + 150 * L.s, L.cy - L.safeH * 0.02, 1.35 * L.s);
 
-    textButton(this, L.cx, L.bottom - L.safeH * 0.1, UI_STRINGS.start, () => this.scene.start(SCENES.language), {
-      width: 300 * L.s,
-      height: 92 * L.s,
-      fontSize: 32 * L.s,
+    const btnY = L.bottom - L.safeH * 0.1;
+    textButton(this, L.cx - 150 * L.s, btnY, UI_STRINGS.start, () => this.scene.start(SCENES.language), {
+      width: 250 * L.s,
+      height: 88 * L.s,
+      fontSize: 30 * L.s,
+    });
+    textButton(this, L.cx + 150 * L.s, btnY, "⚔ DUEL", () => this.scene.start(SCENES.fight), {
+      width: 250 * L.s,
+      height: 88 * L.s,
+      fontSize: 26 * L.s,
     });
   }
 }

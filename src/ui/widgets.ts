@@ -90,6 +90,46 @@ export function iconButton(
   return container;
 }
 
+export interface HoldButton {
+  down: boolean;
+  container: Phaser.GameObjects.Container;
+}
+
+export function holdButton(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  icon: string,
+  size: number,
+  onPress?: () => void,
+): HoldButton {
+  const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
+  const label = scene.add.text(0, 0, icon, { fontFamily: FONT_FAMILY, fontSize: `${Math.round(size * 0.44)}px` });
+  label.setOrigin(0.5);
+  const container = scene.add.container(x, y, [image, label]);
+  container.setSize(size, size);
+  container.setInteractive({
+    hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size / 2 + 14),
+    hitAreaCallback: Phaser.Geom.Circle.Contains,
+    useHandCursor: true,
+  });
+  const state: HoldButton = { down: false, container };
+  const press = (): void => {
+    state.down = true;
+    container.setScale(0.92);
+    onPress?.();
+  };
+  const release = (): void => {
+    state.down = false;
+    container.setScale(1);
+  };
+  container.on("pointerdown", press);
+  container.on("pointerup", release);
+  container.on("pointerout", release);
+  container.on("pointerupoutside", release);
+  return state;
+}
+
 export function textButton(
   scene: Phaser.Scene,
   x: number,

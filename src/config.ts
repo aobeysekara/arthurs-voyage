@@ -70,4 +70,5 @@ export const SCENES = {
   level: "LevelSelectScene",
   game: "GameScene",
   reward: "RewardScene",
+  fight: "FightScene",
 } as const;
