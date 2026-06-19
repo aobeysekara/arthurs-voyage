@@ -11,7 +11,7 @@ import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
 import { SeaScene } from "./SeaScene";
 import { gameState, recordStars } from "../state/gameState";
-import { speak } from "../audio/speech";
+import { speak, speakCheer, speakTryAgain } from "../audio/speech";
 import { iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
@@ -215,6 +215,7 @@ export class GameScene extends SeaScene {
     this.progressDots[this.index]?.setAlpha(1);
     coinBurst(this, this.stageCx, this.slotY);
     this.flyCoin();
+    if (!gameState.muted) speakCheer();
     this.time.delayedCall(1400, () => this.nextRound());
   }
 
@@ -223,6 +224,7 @@ export class GameScene extends SeaScene {
     this.banner.setText(UI_STRINGS.tryAgain);
     this.banner.setColor("#a8483a");
     this.cameras.main.shake(220, 0.006);
+    if (!gameState.muted) speakTryAgain();
     this.slots.forEach((slot) => {
       if (slot.tile && slot.tile.letter !== slot.expected) {
         slot.flash(this, PALETTE.red);
