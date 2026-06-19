@@ -1,41 +1,44 @@
-import Phaser from "phaser";
-import { GAME_WIDTH, SCENES, TEXTURES } from "../config";
+import { SCENES, TEXTURES, WORDS_PER_LEVEL } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
 import { LEVELS, LEVEL_ORDER } from "../data/words";
-import { addBackground } from "../objects/artwork";
 import { gameState, getStars } from "../state/gameState";
-import { iconButton, pixelText, textButton } from "../ui/widgets";
-import { WORDS_PER_LEVEL } from "../config";
+import { SeaScene } from "./SeaScene";
+import { iconButton, panel, pixelText, textButton } from "../ui/widgets";
 
-export class LevelSelectScene extends Phaser.Scene {
+export class LevelSelectScene extends SeaScene {
   constructor() {
     super(SCENES.level);
   }
 
-  create(): void {
-    addBackground(this);
-    pixelText(this, GAME_WIDTH / 2, 100, UI_STRINGS.chooseLevel, 28, "#ffd23f");
+  protected buildContent(): void {
+    const L = this.layout;
+    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLevel, Math.min(L.safeW / 22, 30 * L.s), "#ffd23f");
 
-    const spacing = 290;
-    const startX = GAME_WIDTH / 2 - spacing;
+    const colW = L.safeW / 3;
     LEVEL_ORDER.forEach((difficulty, i) => {
       const level = LEVELS[difficulty];
-      const x = startX + i * spacing;
-      pixelText(this, x, 240, level.icon, 72);
-      pixelText(this, x, 320, level.subtitle, 16, "#f6e7c1");
+      const x = L.left + colW * (i + 0.5);
+      const cardW = Math.min(colW - 24 * L.s, 260 * L.s);
+      panel(this, x, L.cy + L.safeH * 0.04, cardW, L.safeH * 0.68);
+
+      pixelText(this, x, L.cy - L.safeH * 0.18, level.icon, Math.min(cardW * 0.4, 76 * L.s));
+      pixelText(this, x, L.cy - L.safeH * 0.04, level.subtitle, 16 * L.s, "#f6e7c1");
 
       const earned = getStars(gameState.language, difficulty);
+      const starGap = Math.min(38 * L.s, cardW / (WORDS_PER_LEVEL + 1));
       for (let s = 0; s < WORDS_PER_LEVEL; s++) {
-        const star = this.add.image(x - 80 + s * 40, 370, TEXTURES.star).setDisplaySize(30, 30);
+        const star = this.add
+          .image(x - (starGap * (WORDS_PER_LEVEL - 1)) / 2 + s * starGap, L.cy + L.safeH * 0.08, TEXTURES.star)
+          .setDisplaySize(28 * L.s, 28 * L.s);
         star.setAlpha(s < earned ? 1 : 0.25);
       }
 
-      textButton(this, x, 440, level.title, () => {
+      textButton(this, x, L.cy + L.safeH * 0.24, level.title, () => {
         gameState.difficulty = difficulty;
         this.scene.start(SCENES.game);
-      }, { width: 240, fontSize: 22 });
+      }, { width: cardW * 0.86, height: 76 * L.s, fontSize: 22 * L.s });
     });
 
-    iconButton(this, 70, 70, "⬅", () => this.scene.start(SCENES.language));
+    iconButton(this, L.left + 40 * L.s, L.top + 36 * L.s, "⬅", () => this.scene.start(SCENES.language), 70 * L.s);
   }
 }

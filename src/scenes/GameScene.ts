@@ -1,28 +1,22 @@
 import Phaser from "phaser";
-import {
-  GAME_WIDTH,
-  MAX_HINTS_PER_LEVEL,
-  PALETTE,
-  SCENES,
-  TEXTURES,
-  WORDS_PER_LEVEL,
-} from "../config";
+import { MAX_HINTS_PER_LEVEL, PALETTE, SCENES, TEXTURES, WORDS_PER_LEVEL } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
 import type { WordItem } from "../data/words";
 import { LEVELS, wordFor } from "../data/words";
 import { distractorLetters, lettersFor, selectWords } from "../core/words";
 import { shuffle } from "../core/shuffle";
-import { addBackground, addParrot, coinBurst } from "../objects/artwork";
+import { addParrot, coinBurst } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
+import { SeaScene } from "./SeaScene";
 import { gameState, recordStars } from "../state/gameState";
 import { speak } from "../audio/speech";
-import { iconButton, pixelText } from "../ui/widgets";
+import { iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
 
-export class GameScene extends Phaser.Scene {
+export class GameScene extends SeaScene {
   private words: WordItem[] = [];
   private index = 0;
   private stars = 0;
@@ -40,11 +34,21 @@ export class GameScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private hintButton!: Phaser.GameObjects.Container;
 
+  // Layout anchors (px), computed per build.
+  private stageCx = 0;
+  private stageW = 0;
+  private slotY = 0;
+  private trayY = 0;
+  private scoreX = 0;
+  private scoreY = 0;
+
   constructor() {
     super(SCENES.game);
   }
 
-  create(): void {
+  protected buildContent(): void {
+    const L = this.layout;
+    const s = L.s;
     this.words = selectWords(gameState.difficulty, WORDS_PER_LEVEL, () => Math.random());
     this.index = 0;
     this.stars = 0;
@@ -52,29 +56,51 @@ export class GameScene extends Phaser.Scene {
     this.locked = false;
     this.progressDots = [];
 
-    addBackground(this);
     this.roundLayer = this.add.layer();
 
-    pixelText(this, GAME_WIDTH / 2, 44, LEVELS[gameState.difficulty].title, 22, "#ffd23f");
-    this.scoreText = pixelText(this, GAME_WIDTH - 120, 44, "0", 26, "#ffd23f");
-    this.add.image(GAME_WIDTH - 160, 44, TEXTURES.star).setDisplaySize(34, 34);
+    // Stage region (centre column) reserves the left for Arthur and the right for controls.
+    const stageLeft = L.left + L.safeW * 0.17;
+    const stageRight = L.right - L.safeW * 0.11;
+    this.stageCx = (stageLeft + stageRight) / 2;
+    this.stageW = stageRight - stageLeft;
+    this.slotY = L.top + L.safeH * 0.56;
+    this.trayY = L.bottom - L.safeH * 0.13;
 
+    // HUD: title (centre), back (left), score (right).
+    signboard(this, L.cx, L.top + 30 * s, 240 * s, 56 * s);
+    pixelText(this, L.cx, L.top + 28 * s, LEVELS[gameState.difficulty].title, 22 * s, "#ffd23f");
+    this.scoreX = L.right - 54 * s;
+    this.scoreY = L.top + 34 * s;
+    this.add.image(L.right - 100 * s, this.scoreY, TEXTURES.star).setDisplaySize(36 * s, 36 * s);
+    this.scoreText = pixelText(this, this.scoreX, this.scoreY, "0", 28 * s, "#ffd23f");
+
+    const dotGap = 26 * s;
     for (let i = 0; i < WORDS_PER_LEVEL; i++) {
-      const dot = this.add.image(GAME_WIDTH / 2 - 90 + i * 45, 84, TEXTURES.coin);
-      dot.setDisplaySize(22, 22).setAlpha(0.25);
+      const dot = this.add
+        .image(L.cx - (dotGap * (WORDS_PER_LEVEL - 1)) / 2 + i * dotGap, L.top + 66 * s, TEXTURES.coin)
+        .setDisplaySize(18 * s, 18 * s)
+        .setAlpha(0.25);
       this.progressDots.push(dot);
     }
 
-    this.picture = pixelText(this, GAME_WIDTH / 2, 180, "", 96);
-    this.banner = pixelText(this, GAME_WIDTH / 2, 250, UI_STRINGS.spellTheWord, 22, "#f6e7c1");
+    const pictureSize = Math.min(96 * s, L.safeH * 0.2);
+    this.picture = pixelText(this, this.stageCx, L.top + L.safeH * 0.26, "", pictureSize);
+    this.banner = pixelText(
+      this,
+      this.stageCx,
+      L.top + L.safeH * 0.41,
+      UI_STRINGS.spellTheWord,
+      Math.min(24 * s, this.stageW / 14),
+      "#f6e7c1",
+    );
 
-    this.arthur = new Arthur(this, 110, 430, 1.25);
-    addParrot(this, 170, 372);
+    this.arthur = new Arthur(this, L.left + L.safeW * 0.07, L.bottom - L.safeH * 0.16, 1.05 * s);
+    addParrot(this, L.left + L.safeW * 0.12, L.bottom - L.safeH * 0.3, 1.05 * s);
 
-    iconButton(this, 70, 44, "⬅", () => this.scene.start(SCENES.level), 64);
-    iconButton(this, GAME_WIDTH / 2 + 220, 180, "🔊", () => this.speakWord(), 64);
-    this.hintButton = iconButton(this, GAME_WIDTH - 70, 120, "🔭", () => this.useHint(), 72);
-    iconButton(this, GAME_WIDTH - 70, 210, this.muteIcon(), () => this.toggleMute(), 64);
+    iconButton(this, L.left + 40 * s, L.top + 34 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
+    iconButton(this, this.stageCx + pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, "🔊", () => this.speakWord(), 58 * s);
+    this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, "🔭", () => this.useHint(), 76 * s);
+    iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
 
     this.startRound();
   }
@@ -112,12 +138,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private buildSlots(letters: string[]): void {
+    const s = this.layout.s;
     const count = letters.length;
-    const spacing = Math.min(100, 860 / count);
+    const spacing = Math.min(98 * s, this.stageW / count);
     const size = spacing * 0.86;
-    const startX = GAME_WIDTH / 2 - ((count - 1) * spacing) / 2;
+    const startX = this.stageCx - ((count - 1) * spacing) / 2;
     letters.forEach((letter, i) => {
-      const slot = new WordSlot(this, startX + i * spacing, 340, letter);
+      const slot = new WordSlot(this, startX + i * spacing, this.slotY, letter);
       slot.setDisplaySize(size);
       this.slots.push(slot);
       this.roundLayer.add(slot.gameObject);
@@ -125,22 +152,25 @@ export class GameScene extends Phaser.Scene {
   }
 
   private buildTiles(letters: string[]): void {
+    const s = this.layout.s;
     const extraCount = DISTRACTORS[gameState.difficulty] ?? 0;
     const extras = distractorLetters(extraCount, letters, () => Math.random());
     const pool = shuffle([...letters, ...extras], () => Math.random());
 
     const rows = pool.length > 7 ? 2 : 1;
     const perRow = Math.ceil(pool.length / rows);
-    const spacing = Math.min(104, 860 / perRow);
+    const spacing = Math.min(104 * s, this.stageW / perRow);
     const size = spacing * 0.86;
+    const rowGap = size + 14 * s;
+    const topY = this.trayY - (rows - 1) * rowGap;
 
     pool.forEach((letter, i) => {
       const row = Math.floor(i / perRow);
       const inRow = i % perRow;
       const countInRow = row === rows - 1 ? pool.length - perRow * row : perRow;
-      const startX = GAME_WIDTH / 2 - ((countInRow - 1) * spacing) / 2;
+      const startX = this.stageCx - ((countInRow - 1) * spacing) / 2;
       const x = startX + inRow * spacing;
-      const y = 470 + row * (size + 16);
+      const y = topY + row * rowGap;
       const tile = new LetterTile(this, x, y, letter, (t) => this.onTileTap(t));
       tile.setRestScale(size / 96);
       tile.homeX = x;
@@ -183,7 +213,7 @@ export class GameScene extends Phaser.Scene {
     this.stars += 1;
     this.scoreText.setText(`${this.stars}`);
     this.progressDots[this.index]?.setAlpha(1);
-    coinBurst(this, GAME_WIDTH / 2, 340);
+    coinBurst(this, this.stageCx, this.slotY);
     this.flyCoin();
     this.time.delayedCall(1400, () => this.nextRound());
   }
@@ -212,12 +242,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private flyCoin(): void {
-    const coin = this.add.image(GAME_WIDTH / 2, 340, TEXTURES.coin).setDisplaySize(40, 40);
+    const coin = this.add.image(this.stageCx, this.slotY, TEXTURES.coin).setDisplaySize(40, 40);
     this.tweens.add({
       targets: coin,
-      x: GAME_WIDTH - 160,
-      y: 44,
-      scale: 0.6,
+      x: this.scoreX,
+      y: this.scoreY,
+      scale: 0.5,
       duration: 600,
       ease: "Cubic.easeIn",
       onComplete: () => coin.destroy(),

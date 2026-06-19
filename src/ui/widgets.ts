@@ -11,14 +11,53 @@ export function pixelText(
 ): Phaser.GameObjects.Text {
   const label = scene.add.text(x, y, text, {
     fontFamily: FONT_FAMILY,
-    fontSize: `${size}px`,
+    fontSize: `${Math.round(size)}px`,
     color: colour,
     align: "center",
     stroke: COLOURS_CSS.black,
-    strokeThickness: Math.max(2, Math.round(size / 8)),
+    strokeThickness: Math.max(2, Math.round(size / 7)),
   });
   label.setOrigin(0.5);
+  label.setShadow(0, Math.max(2, Math.round(size / 12)), "#00000055", 0, true, true);
   return label;
+}
+
+export function panel(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius = 18,
+): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  g.fillStyle(PALETTE.black, 0.32);
+  g.fillRoundedRect(x - w / 2, y - h / 2, w, h, radius);
+  g.lineStyle(3, PALETTE.gold, 0.55);
+  g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, radius);
+  return g;
+}
+
+export function signboard(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  // Posts.
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRect(x - w * 0.32, y - h * 0.2, 10, h * 1.1);
+  g.fillRect(x + w * 0.32 - 10, y - h * 0.2, 10, h * 1.1);
+  // Plank.
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 12);
+  g.fillStyle(PALETTE.wood, 1);
+  g.fillRoundedRect(x - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, 9);
+  g.lineStyle(3, PALETTE.gold, 0.8);
+  g.strokeRoundedRect(x - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, 9);
+  return g;
 }
 
 export function iconButton(
@@ -29,23 +68,23 @@ export function iconButton(
   onClick: () => void,
   size = 88,
 ): Phaser.GameObjects.Container {
+  const shadow = scene.add.circle(0, size * 0.06, size / 2, 0x000000, 0.28);
   const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
-  const label = scene.add.text(0, 0, icon, {
-    fontFamily: FONT_FAMILY,
-    fontSize: `${Math.round(size * 0.42)}px`,
-  });
+  const label = scene.add.text(0, 0, icon, { fontFamily: FONT_FAMILY, fontSize: `${Math.round(size * 0.44)}px` });
   label.setOrigin(0.5);
-  const container = scene.add.container(x, y, [image, label]);
+  const container = scene.add.container(x, y, [shadow, image, label]);
   container.setSize(size, size);
+  // Container hit areas are offset by the display origin, so the centre is at (size/2, size/2).
+  // Pad the radius so taps anywhere on (or slightly beyond) the button register.
   container.setInteractive({
-    hitArea: new Phaser.Geom.Rectangle(-size / 2, -size / 2, size, size),
-    hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size / 2 + 16),
+    hitAreaCallback: Phaser.Geom.Circle.Contains,
     useHandCursor: true,
   });
   container.on("pointerover", () => container.setScale(1.08));
   container.on("pointerout", () => container.setScale(1));
   container.on("pointerdown", () => {
-    scene.tweens.add({ targets: container, scale: 0.92, duration: 80, yoyo: true });
+    scene.tweens.add({ targets: container, scale: 0.9, duration: 80, yoyo: true });
     onClick();
   });
   return container;
@@ -62,21 +101,29 @@ export function textButton(
   const width = options.width ?? 320;
   const height = options.height ?? 84;
   const fontSize = options.fontSize ?? 26;
+  const r = Math.min(18, height / 2.4);
 
   const g = scene.add.graphics();
+  g.fillStyle(PALETTE.black, 0.3);
+  g.fillRoundedRect(-width / 2, -height / 2 + 6, width, height, r);
   g.fillStyle(PALETTE.goldDark, 1);
-  g.fillRoundedRect(-width / 2, -height / 2, width, height, 14);
+  g.fillRoundedRect(-width / 2, -height / 2, width, height, r);
   g.fillStyle(PALETTE.red, 1);
-  g.fillRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, 10);
+  g.fillRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, r - 3);
+  // Glossy top highlight.
+  g.fillStyle(PALETTE.white, 0.14);
+  g.fillRoundedRect(-width / 2 + 9, -height / 2 + 9, width - 18, height * 0.34, r - 4);
   g.lineStyle(3, PALETTE.gold, 1);
-  g.strokeRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, 10);
+  g.strokeRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, r - 3);
 
   const label = pixelText(scene, 0, 0, text, fontSize, COLOURS_CSS.gold);
 
   const container = scene.add.container(x, y, [g, label]);
   container.setSize(width, height);
+  // Top-left hit-area coords (Phaser offsets by the display origin), padded for forgiving taps.
+  const pad = 16;
   container.setInteractive({
-    hitArea: new Phaser.Geom.Rectangle(-width / 2, -height / 2, width, height),
+    hitArea: new Phaser.Geom.Rectangle(-pad, -pad, width + pad * 2, height + pad * 2),
     hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     useHandCursor: true,
   });

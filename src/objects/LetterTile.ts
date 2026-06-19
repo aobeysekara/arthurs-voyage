@@ -47,8 +47,10 @@ export class LetterTile extends Phaser.GameObjects.Container {
   private enableInput(): void {
     const w = this.image.width;
     const h = this.image.height;
+    // Top-left hit-area coords (Phaser offsets by the display origin), padded for easy tapping.
+    const pad = 14;
     this.setInteractive({
-      hitArea: new Phaser.Geom.Rectangle(-w / 2, -h / 2, w, h),
+      hitArea: new Phaser.Geom.Rectangle(-pad, -pad, w + pad * 2, h + pad * 2),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       useHandCursor: true,
     });

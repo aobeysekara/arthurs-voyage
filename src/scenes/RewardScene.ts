@@ -1,42 +1,55 @@
-import Phaser from "phaser";
-import { GAME_WIDTH, SCENES, TEXTURES } from "../config";
+import { SCENES, TEXTURES } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
-import { addBackground, addParrot, coinBurst } from "../objects/artwork";
+import { addParrot, coinBurst } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
-import { iconButton, pixelText, textButton } from "../ui/widgets";
+import { SeaScene } from "./SeaScene";
+import { iconButton, pixelText, signboard, textButton } from "../ui/widgets";
 
 interface RewardData {
   stars: number;
   total: number;
 }
 
-export class RewardScene extends Phaser.Scene {
+export class RewardScene extends SeaScene {
+  private rewardData!: RewardData;
+
   constructor() {
     super(SCENES.reward);
   }
 
-  create(data: RewardData): void {
-    addBackground(this);
-    pixelText(this, GAME_WIDTH / 2, 90, UI_STRINGS.levelComplete, 32, "#ffd23f");
+  init(data: RewardData): void {
+    this.rewardData = data;
+  }
 
-    const chest = this.add.image(GAME_WIDTH / 2, 250, TEXTURES.chest).setScale(1.6);
+  protected buildContent(): void {
+    const L = this.layout;
+    const s = L.s;
+    const data = this.rewardData;
+
+    signboard(this, L.cx, L.top + L.safeH * 0.12, L.safeW * 0.6, 70 * s);
+    pixelText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16), "#ffd23f");
+
+    const chestX = L.cx - L.safeW * 0.16;
+    const chestY = L.cy - L.safeH * 0.04;
+    const chest = this.add.image(chestX, chestY, TEXTURES.chest).setScale(1.6 * s);
     this.time.delayedCall(500, () => {
       chest.setTexture(TEXTURES.chestOpen);
-      coinBurst(this, GAME_WIDTH / 2, 230, 18);
+      coinBurst(this, chestX, chestY - 20 * s, 18);
     });
 
-    new Arthur(this, GAME_WIDTH / 2 + 220, 280, 1.1);
-    addParrot(this, GAME_WIDTH / 2 + 280, 250, 1.1);
+    new Arthur(this, L.cx + L.safeW * 0.2, chestY + L.safeH * 0.04, 1.1 * s);
+    addParrot(this, L.cx + L.safeW * 0.28, chestY - L.safeH * 0.04, 1.05 * s);
 
-    const startX = GAME_WIDTH / 2 - ((data.total - 1) * 64) / 2;
+    const starGap = Math.min(64 * s, L.safeW / (data.total + 1));
+    const startX = L.cx - (starGap * (data.total - 1)) / 2;
     for (let i = 0; i < data.total; i++) {
-      const star = this.add.image(startX + i * 64, 400, TEXTURES.star).setScale(0.9);
+      const star = this.add.image(startX + i * starGap, L.cy + L.safeH * 0.2, TEXTURES.star).setScale(0.9 * s);
       star.setAlpha(0.2);
       if (i < data.stars) {
         this.tweens.add({
           targets: star,
           alpha: 1,
-          scale: { from: 0.2, to: 1.1 },
+          scale: { from: 0.2, to: 1.05 * s },
           delay: 700 + i * 180,
           duration: 320,
           ease: "Back.easeOut",
@@ -44,15 +57,14 @@ export class RewardScene extends Phaser.Scene {
       }
     }
 
-    pixelText(this, GAME_WIDTH / 2, 470, `${data.stars} / ${data.total}`, 26, "#f6e7c1");
+    pixelText(this, L.cx, L.cy + L.safeH * 0.33, `${data.stars} / ${data.total}`, 26 * s, "#f6e7c1");
 
-    textButton(this, GAME_WIDTH / 2 - 170, 560, UI_STRINGS.playAgain, () =>
-      this.scene.start(SCENES.game),
-    );
-    textButton(this, GAME_WIDTH / 2 + 170, 560, UI_STRINGS.back, () =>
-      this.scene.start(SCENES.level),
-    );
+    const btnW = Math.min(280 * s, L.safeW * 0.4);
+    textButton(this, L.cx - btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.playAgain, () =>
+      this.scene.start(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s });
+    textButton(this, L.cx + btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.back, () =>
+      this.scene.start(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s });
 
-    iconButton(this, 70, 70, "⬅", () => this.scene.start(SCENES.level), 64);
+    iconButton(this, L.left + 40 * s, L.top + 36 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
   }
 }

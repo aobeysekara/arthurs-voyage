@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH, PALETTE } from "./config";
 import { BootScene } from "./scenes/BootScene";
@@ -7,15 +8,16 @@ import { LevelSelectScene } from "./scenes/LevelSelectScene";
 import { GameScene } from "./scenes/GameScene";
 import { RewardScene } from "./scenes/RewardScene";
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: PALETTE.seaBottom,
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    mode: Phaser.Scale.RESIZE,
+    width: GAME_WIDTH,
+    height: GAME_HEIGHT,
   },
   scene: [
     BootScene,
@@ -26,3 +28,7 @@ new Phaser.Game({
     RewardScene,
   ],
 });
+
+if (import.meta.env.DEV) {
+  (window as unknown as { __game: Phaser.Game }).__game = game;
+}

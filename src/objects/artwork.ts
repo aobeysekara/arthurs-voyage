@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import { GAME_HEIGHT, GAME_WIDTH, PALETTE, TEXTURES } from "../config";
+import { PALETTE, TEXTURES } from "../config";
+import type { Layout } from "../ui/responsive";
 
 const ART = {
   hatBlack: 0x1a1208,
@@ -341,58 +342,63 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.parrot, 44, 54, drawParrot);
 }
 
-export function addBackground(scene: Phaser.Scene): void {
-  const g = scene.add.graphics();
-  g.setDepth(-100);
+export function buildBackground(scene: Phaser.Scene, L: Layout): void {
+  const { w, h, s } = L;
+  const horizon = Math.round(h * 0.52);
+
+  const g = scene.add.graphics().setDepth(-100);
   // Sky.
   g.fillStyle(PALETTE.skyTop, 1);
-  g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT * 0.55);
+  g.fillRect(0, 0, w, horizon);
   g.fillStyle(PALETTE.skyBottom, 1);
-  g.fillRect(0, GAME_HEIGHT * 0.28, GAME_WIDTH, GAME_HEIGHT * 0.3);
-  // Sun (kept clear of the title text and the top-right HUD).
-  g.fillStyle(PALETTE.sun, 1);
-  g.fillCircle(150, 300, 50);
+  g.fillRect(0, horizon * 0.5, w, horizon * 0.5);
+  // Sun, near the top-left.
+  const sunX = L.left + 50 * s;
+  const sunY = horizon * 0.42;
   g.fillStyle(PALETTE.sun, 0.22);
-  g.fillCircle(150, 300, 72);
+  g.fillCircle(sunX, sunY, 64 * s);
+  g.fillStyle(PALETTE.sun, 1);
+  g.fillCircle(sunX, sunY, 44 * s);
   // Sea.
   g.fillStyle(PALETTE.seaTop, 1);
-  g.fillRect(0, GAME_HEIGHT * 0.55, GAME_WIDTH, GAME_HEIGHT * 0.45);
+  g.fillRect(0, horizon, w, h - horizon);
   g.fillStyle(PALETTE.seaBottom, 1);
-  g.fillRect(0, GAME_HEIGHT * 0.78, GAME_WIDTH, GAME_HEIGHT * 0.22);
+  g.fillRect(0, horizon + (h - horizon) * 0.45, w, (h - horizon) * 0.55);
   // Wave highlights.
-  g.fillStyle(PALETTE.white, 0.12);
-  for (let i = 0; i < 5; i++) {
-    const y = GAME_HEIGHT * 0.58 + i * 26;
-    g.fillRect(0, y, GAME_WIDTH, 4);
+  g.fillStyle(PALETTE.white, 0.1);
+  const waveGap = Math.max(16, (h - horizon) / 7);
+  for (let i = 0; i < 6; i++) {
+    g.fillRect(0, horizon + 12 + i * waveGap, w, Math.max(2, 3 * s));
   }
 
-  spawnIsland(scene);
-  spawnClouds(scene);
-  spawnShips(scene);
-  spawnGulls(scene);
+  spawnIsland(scene, L, horizon);
+  spawnClouds(scene, L, horizon);
+  spawnShips(scene, L, horizon);
+  spawnGulls(scene, L, horizon);
 }
 
-function spawnIsland(scene: Phaser.Scene): void {
-  scene.add.image(GAME_WIDTH - 128, 304, TEXTURES.island).setDepth(-80).setScale(0.95);
+function spawnIsland(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  scene.add
+    .image(L.right - 55 * L.s, horizon + 4, TEXTURES.island)
+    .setOrigin(0.5, 1)
+    .setDepth(-80)
+    .setScale(0.62 * L.s);
 }
 
-function spawnClouds(scene: Phaser.Scene): void {
-  scene.add.image(230, 80, TEXTURES.cloud).setDepth(-70).setAlpha(0.92);
-  scene.add.image(620, 120, TEXTURES.cloud).setDepth(-70).setScale(0.8).setAlpha(0.9);
+function spawnClouds(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, s } = L;
+  scene.add.image(L.left + L.safeW * 0.28, horizon * 0.3, TEXTURES.cloud).setDepth(-70).setScale(0.85 * s).setAlpha(0.9);
+  scene.add.image(L.left + L.safeW * 0.7, horizon * 0.2, TEXTURES.cloud).setDepth(-70).setScale(0.65 * s).setAlpha(0.85);
 
   const drifters = [
-    { y: 60, scale: 0.9, duration: 48000, delay: 0 },
-    { y: 150, scale: 0.7, duration: 62000, delay: 16000 },
+    { y: horizon * 0.18, scale: 0.8 * s, duration: 48000, delay: 0 },
+    { y: horizon * 0.5, scale: 0.6 * s, duration: 64000, delay: 16000 },
   ];
   for (const c of drifters) {
-    const cloud = scene.add
-      .image(-160, c.y, TEXTURES.cloud)
-      .setDepth(-70)
-      .setScale(c.scale)
-      .setAlpha(0.9);
+    const cloud = scene.add.image(-160, c.y, TEXTURES.cloud).setDepth(-70).setScale(c.scale).setAlpha(0.88);
     scene.tweens.add({
       targets: cloud,
-      x: GAME_WIDTH + 160,
+      x: w + 160,
       duration: c.duration,
       delay: c.delay,
       repeat: -1,
@@ -401,38 +407,26 @@ function spawnClouds(scene: Phaser.Scene): void {
   }
 }
 
-function spawnShips(scene: Phaser.Scene): void {
+function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, h, s } = L;
+  const sea = h - horizon;
   const ships = [
-    { y: 372, scale: 0.5, duration: 40000, delay: 0, rightward: true },
-    { y: 392, scale: 0.42, duration: 54000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.2, scale: 0.46 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.42, scale: 0.36 * s, duration: 56000, delay: 7000, rightward: false },
   ];
-  for (const s of ships) {
-    const fromX = s.rightward ? -180 : GAME_WIDTH + 180;
-    const toX = s.rightward ? GAME_WIDTH + 180 : -180;
-    const ship = scene.add
-      .image(fromX, s.y, TEXTURES.ship)
+  for (const ship of ships) {
+    const fromX = ship.rightward ? -180 : w + 180;
+    const toX = ship.rightward ? w + 180 : -180;
+    const img = scene.add
+      .image(fromX, ship.y, TEXTURES.ship)
       .setDepth(-60)
-      .setScale(s.scale)
+      .setScale(ship.scale)
       .setAlpha(0.95)
-      .setFlipX(!s.rightward);
+      .setFlipX(!ship.rightward);
+    scene.tweens.add({ targets: img, x: toX, duration: ship.duration, delay: ship.delay, repeat: -1, ease: "Linear" });
+    scene.tweens.add({ targets: img, y: ship.y - 5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     scene.tweens.add({
-      targets: ship,
-      x: toX,
-      duration: s.duration,
-      delay: s.delay,
-      repeat: -1,
-      ease: "Linear",
-    });
-    scene.tweens.add({
-      targets: ship,
-      y: s.y - 5,
-      duration: 1700,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
-    scene.tweens.add({
-      targets: ship,
+      targets: img,
       angle: { from: -2.5, to: 2.5 },
       duration: 2400,
       yoyo: true,
@@ -488,17 +482,18 @@ export function addParrot(
   return parrot;
 }
 
-function spawnGulls(scene: Phaser.Scene): void {
+function spawnGulls(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, s } = L;
   const gulls = [
-    { y: 96, scale: 1.4, duration: 24000, delay: 2000 },
-    { y: 128, scale: 1.1, duration: 30000, delay: 11000 },
-    { y: 70, scale: 1.2, duration: 27000, delay: 19000 },
+    { y: horizon * 0.34, scale: 1.3 * s, duration: 24000, delay: 2000 },
+    { y: horizon * 0.5, scale: 1.0 * s, duration: 30000, delay: 11000 },
+    { y: horizon * 0.22, scale: 1.15 * s, duration: 27000, delay: 19000 },
   ];
   for (const data of gulls) {
     const gull = scene.add.image(-40, data.y, TEXTURES.gull).setDepth(-55).setScale(data.scale);
     scene.tweens.add({
       targets: gull,
-      x: GAME_WIDTH + 40,
+      x: w + 40,
       y: data.y - 24,
       duration: data.duration,
       delay: data.delay,

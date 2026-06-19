@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "Arthur's Voyage",
   webDir: "dist",
   ios: {
-    contentInset: "always",
+    contentInset: "never",
   },
 };
 
