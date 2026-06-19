@@ -34,6 +34,7 @@ export class GameScene extends SeaScene {
   private progressDots: Phaser.GameObjects.Image[] = [];
   private scoreText!: Phaser.GameObjects.Text;
   private hintButton!: Phaser.GameObjects.Container;
+  private muteButton!: Phaser.GameObjects.Container;
 
   // Layout anchors (px), computed per build.
   private stageCx = 0;
@@ -101,7 +102,7 @@ export class GameScene extends SeaScene {
     iconButton(this, L.left + 40 * s, L.top + 34 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
     iconButton(this, this.stageCx + pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, "🔊", () => this.speakWord(), 58 * s);
     this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, "🔭", () => this.useHint(), 76 * s);
-    iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
+    this.muteButton = iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
 
     this.startRound();
   }
@@ -113,7 +114,9 @@ export class GameScene extends SeaScene {
   private toggleMute(): void {
     gameState.muted = !gameState.muted;
     setMusicMuted(gameState.muted);
-    this.scene.restart();
+    // Update the icon in place; restarting would re-roll the words and reset progress.
+    const label = this.muteButton.getAt(this.muteButton.length - 1) as Phaser.GameObjects.Text;
+    label.setText(this.muteIcon());
   }
 
   private speakWord(): void {
