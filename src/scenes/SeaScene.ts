@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { buildBackground } from "../objects/artwork";
+import { addScanlines, buildBackground } from "../objects/artwork";
 import { computeLayout, type Layout } from "../ui/responsive";
 
 export abstract class SeaScene extends Phaser.Scene {
@@ -14,6 +14,7 @@ export abstract class SeaScene extends Phaser.Scene {
 
     buildBackground(this, this.layout);
     this.buildContent();
+    addScanlines(this, this.layout);
 
     this.scale.on("resize", this.handleResize, this);
     this.events.once("shutdown", () => this.scale.off("resize", this.handleResize, this));

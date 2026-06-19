@@ -12,7 +12,7 @@ export class LanguageSelectScene extends SeaScene {
 
   protected buildContent(): void {
     const L = this.layout;
-    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLanguage, Math.min(L.safeW / 22, 30 * L.s), "#ffd23f");
+    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLanguage, Math.min(L.safeW / 22, 30 * L.s), "#c8a24a");
 
     const colW = L.safeW / 3;
     LANGUAGE_ORDER.forEach((code, i) => {

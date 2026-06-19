@@ -27,7 +27,7 @@ export class RewardScene extends SeaScene {
     const data = this.rewardData;
 
     signboard(this, L.cx, L.top + L.safeH * 0.12, L.safeW * 0.6, 70 * s);
-    pixelText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16), "#ffd23f");
+    pixelText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16), "#c8a24a");
 
     const chestX = L.cx - L.safeW * 0.16;
     const chestY = L.cy - L.safeH * 0.04;
@@ -57,7 +57,7 @@ export class RewardScene extends SeaScene {
       }
     }
 
-    pixelText(this, L.cx, L.cy + L.safeH * 0.33, `${data.stars} / ${data.total}`, 26 * s, "#f6e7c1");
+    pixelText(this, L.cx, L.cy + L.safeH * 0.33, `${data.stars} / ${data.total}`, 26 * s, "#e0d2aa");
 
     const btnW = Math.min(280 * s, L.safeW * 0.4);
     textButton(this, L.cx - btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.playAgain, () =>

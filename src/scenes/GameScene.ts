@@ -68,11 +68,11 @@ export class GameScene extends SeaScene {
 
     // HUD: title (centre), back (left), score (right).
     signboard(this, L.cx, L.top + 30 * s, 240 * s, 56 * s);
-    pixelText(this, L.cx, L.top + 28 * s, LEVELS[gameState.difficulty].title, 22 * s, "#ffd23f");
+    pixelText(this, L.cx, L.top + 28 * s, LEVELS[gameState.difficulty].title, 22 * s, "#c8a24a");
     this.scoreX = L.right - 54 * s;
     this.scoreY = L.top + 34 * s;
     this.add.image(L.right - 100 * s, this.scoreY, TEXTURES.star).setDisplaySize(36 * s, 36 * s);
-    this.scoreText = pixelText(this, this.scoreX, this.scoreY, "0", 28 * s, "#ffd23f");
+    this.scoreText = pixelText(this, this.scoreX, this.scoreY, "0", 28 * s, "#c8a24a");
 
     const dotGap = 26 * s;
     for (let i = 0; i < WORDS_PER_LEVEL; i++) {
@@ -91,7 +91,7 @@ export class GameScene extends SeaScene {
       L.top + L.safeH * 0.41,
       UI_STRINGS.spellTheWord,
       Math.min(24 * s, this.stageW / 14),
-      "#f6e7c1",
+      "#e0d2aa",
     );
 
     this.arthur = new Arthur(this, L.left + L.safeW * 0.07, L.bottom - L.safeH * 0.16, 1.05 * s);
@@ -129,7 +129,7 @@ export class GameScene extends SeaScene {
     const letters = lettersFor(item, gameState.language);
     this.picture.setText(item.emoji);
     this.banner.setText(UI_STRINGS.spellTheWord);
-    this.banner.setColor("#f6e7c1");
+    this.banner.setColor("#e0d2aa");
 
     this.buildSlots(letters);
     this.buildTiles(letters);
@@ -208,7 +208,7 @@ export class GameScene extends SeaScene {
   private onCorrect(): void {
     this.locked = true;
     this.banner.setText(UI_STRINGS.correct);
-    this.banner.setColor("#4ee04e");
+    this.banner.setColor("#7a9a52");
     this.arthur.cheer();
     this.stars += 1;
     this.scoreText.setText(`${this.stars}`);
@@ -221,7 +221,7 @@ export class GameScene extends SeaScene {
   private onWrong(): void {
     this.locked = true;
     this.banner.setText(UI_STRINGS.tryAgain);
-    this.banner.setColor("#d7263d");
+    this.banner.setColor("#a8483a");
     this.cameras.main.shake(220, 0.006);
     this.slots.forEach((slot) => {
       if (slot.tile && slot.tile.letter !== slot.expected) {
@@ -236,7 +236,7 @@ export class GameScene extends SeaScene {
         }
       });
       this.banner.setText(UI_STRINGS.spellTheWord);
-      this.banner.setColor("#f6e7c1");
+      this.banner.setColor("#e0d2aa");
       this.locked = false;
     });
   }

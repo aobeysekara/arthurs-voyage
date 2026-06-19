@@ -12,7 +12,7 @@ export class LevelSelectScene extends SeaScene {
 
   protected buildContent(): void {
     const L = this.layout;
-    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLevel, Math.min(L.safeW / 22, 30 * L.s), "#ffd23f");
+    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLevel, Math.min(L.safeW / 22, 30 * L.s), "#c8a24a");
 
     const colW = L.safeW / 3;
     LEVEL_ORDER.forEach((difficulty, i) => {
@@ -22,7 +22,7 @@ export class LevelSelectScene extends SeaScene {
       panel(this, x, L.cy + L.safeH * 0.04, cardW, L.safeH * 0.68);
 
       pixelText(this, x, L.cy - L.safeH * 0.18, level.icon, Math.min(cardW * 0.4, 76 * L.s));
-      pixelText(this, x, L.cy - L.safeH * 0.04, level.subtitle, 16 * L.s, "#f6e7c1");
+      pixelText(this, x, L.cy - L.safeH * 0.04, level.subtitle, 16 * L.s, "#e0d2aa");
 
       const earned = getStars(gameState.language, difficulty);
       const starGap = Math.min(38 * L.s, cardW / (WORDS_PER_LEVEL + 1));

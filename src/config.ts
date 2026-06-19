@@ -3,34 +3,35 @@ export const GAME_HEIGHT = 640;
 
 export const FONT_FAMILY = '"Press Start 2P", monospace';
 
+// Muted, old-school retro palette (faded pirate / weathered map tones).
 export const PALETTE = {
-  skyTop: 0x1b3b6f,
-  skyBottom: 0x3a6ea5,
-  seaTop: 0x0f4c75,
-  seaBottom: 0x0b1d3a,
-  sun: 0xffd23f,
-  wood: 0x8a5a2b,
-  woodDark: 0x5c3a1a,
-  woodLight: 0xc18a4e,
-  plank: 0xd9a566,
-  gold: 0xffd23f,
-  goldDark: 0xc79100,
-  red: 0xd7263d,
-  cream: 0xf6e7c1,
-  white: 0xffffff,
-  black: 0x1a1208,
-  parchment: 0xe9d8a6,
-  highlight: 0x4ee04e,
+  skyTop: 0x3a4a63,
+  skyBottom: 0x6a7486,
+  seaTop: 0x356b6b,
+  seaBottom: 0x1d3538,
+  sun: 0xcdb783,
+  wood: 0x6f4f2f,
+  woodDark: 0x46301c,
+  woodLight: 0x8f6a3f,
+  plank: 0xb08a55,
+  gold: 0xc8a24a,
+  goldDark: 0x8a6c2c,
+  red: 0xa8483a,
+  cream: 0xe0d2aa,
+  white: 0xece2cb,
+  black: 0x20180f,
+  parchment: 0xd8c79c,
+  highlight: 0x7a9a52,
 } as const;
 
 export const COLOURS_CSS = {
-  cream: "#f6e7c1",
-  gold: "#ffd23f",
-  red: "#d7263d",
-  parchment: "#e9d8a6",
-  black: "#1a1208",
-  white: "#ffffff",
-  highlight: "#4ee04e",
+  cream: "#e0d2aa",
+  gold: "#c8a24a",
+  red: "#a8483a",
+  parchment: "#d8c79c",
+  black: "#20180f",
+  white: "#ece2cb",
+  highlight: "#7a9a52",
 } as const;
 
 export const WORDS_PER_LEVEL = 5;
@@ -53,6 +54,9 @@ export const TEXTURES = {
   gull: "gull",
   island: "island",
   parrot: "parrot",
+  fish: "fish",
+  barrel: "barrel",
+  flag: "flag",
 } as const;
 
 export const SCENES = {

@@ -1,6 +1,6 @@
 import { SCENES } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
-import { addParrot } from "../objects/artwork";
+import { addFlagpole, addParrot } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { SeaScene } from "./SeaScene";
 import { pixelText, signboard, textButton } from "../ui/widgets";
@@ -15,11 +15,12 @@ export class TitleScene extends SeaScene {
     const titleSize = Math.min(L.safeW / 16, 58 * L.s);
     const ty = L.top + L.safeH * 0.14;
 
-    const title = pixelText(this, L.cx, ty, UI_STRINGS.title, titleSize, "#ffd23f");
+    const title = pixelText(this, L.cx, ty, UI_STRINGS.title, titleSize, "#c8a24a");
     signboard(this, L.cx, ty, title.width + 64 * L.s, title.height + 30 * L.s);
     title.setDepth(1);
-    pixelText(this, L.cx, ty + L.safeH * 0.17, UI_STRINGS.subtitle, titleSize * 0.44, "#f6e7c1");
+    pixelText(this, L.cx, ty + L.safeH * 0.17, UI_STRINGS.subtitle, titleSize * 0.44, "#e0d2aa");
 
+    addFlagpole(this, L.left + L.safeW * 0.88, L.h * 0.56, L.safeH * 0.3, L.s);
     new Arthur(this, L.cx, L.cy + L.safeH * 0.08, 1.7 * L.s);
     addParrot(this, L.cx + 150 * L.s, L.cy - L.safeH * 0.02, 1.35 * L.s);
 

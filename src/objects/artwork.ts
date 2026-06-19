@@ -313,6 +313,46 @@ function drawParrot(g: Phaser.GameObjects.Graphics): void {
   g.fillRect(24, 44, 3, 8);
 }
 
+function drawFish(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0x5f7a78, 1);
+  g.fillTriangle(2, 13, 14, 4, 14, 22); // tail
+  g.fillStyle(0x7e9a98, 1);
+  g.fillEllipse(24, 13, 34, 18); // body
+  g.fillStyle(0x5f7a78, 1);
+  g.fillTriangle(20, 3, 30, 3, 24, 11); // top fin
+  g.fillStyle(0xece2cb, 1);
+  g.fillCircle(33, 10, 3); // eye
+  g.fillStyle(0x20180f, 1);
+  g.fillCircle(34, 10, 1.5);
+}
+
+function drawBarrel(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(PALETTE.woodDark, 1);
+  g.fillRoundedRect(2, 4, 36, 44, 9);
+  g.fillStyle(PALETTE.wood, 1);
+  g.fillRoundedRect(5, 7, 30, 38, 7);
+  g.fillStyle(PALETTE.woodLight, 0.35);
+  g.fillRect(14, 7, 2, 38);
+  g.fillRect(24, 7, 2, 38);
+  g.fillStyle(PALETTE.goldDark, 1);
+  g.fillRect(2, 13, 36, 5);
+  g.fillRect(2, 34, 36, 5);
+}
+
+function drawFlag(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(PALETTE.black, 1);
+  g.fillRect(0, 0, 50, 34);
+  g.fillStyle(PALETTE.white, 1);
+  g.fillCircle(25, 13, 8);
+  g.fillRect(19, 19, 12, 5);
+  g.fillStyle(PALETTE.black, 1);
+  g.fillCircle(22, 12, 2);
+  g.fillCircle(28, 12, 2);
+  g.lineStyle(3, PALETTE.white, 1);
+  g.lineBetween(15, 25, 35, 33);
+  g.lineBetween(35, 25, 15, 33);
+}
+
 export function buildTextures(scene: Phaser.Scene): void {
   const make = (
     key: string,
@@ -340,6 +380,9 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.gull, 30, 16, drawGull);
   make(TEXTURES.island, 170, 110, drawIsland);
   make(TEXTURES.parrot, 44, 54, drawParrot);
+  make(TEXTURES.fish, 44, 26, drawFish);
+  make(TEXTURES.barrel, 40, 52, drawBarrel);
+  make(TEXTURES.flag, 50, 34, drawFlag);
 }
 
 export function buildBackground(scene: Phaser.Scene, L: Layout): void {
@@ -375,6 +418,90 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   spawnClouds(scene, L, horizon);
   spawnShips(scene, L, horizon);
   spawnGulls(scene, L, horizon);
+  spawnBarrel(scene, L, horizon);
+  spawnLeapingFish(scene, L, horizon);
+}
+
+function spawnBarrel(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const y = horizon + (L.h - horizon) * 0.6;
+  const barrel = scene.add
+    .image(L.left + L.safeW * 0.8, y, TEXTURES.barrel)
+    .setDepth(-58)
+    .setScale(0.7 * L.s)
+    .setAlpha(0.95);
+  scene.tweens.add({ targets: barrel, y: y - 6 * L.s, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  scene.tweens.add({
+    targets: barrel,
+    angle: { from: -6, to: 6 },
+    duration: 2100,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+}
+
+function spawnLeapingFish(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const launch = (): void => {
+    const x = L.left + 40 + Math.random() * (L.safeW - 80);
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const peak = 40 + Math.random() * 40;
+    const fish = scene.add
+      .image(x, horizon + 10, TEXTURES.fish)
+      .setDepth(-59)
+      .setScale(0.8 * L.s)
+      .setAlpha(0.9)
+      .setFlipX(dir < 0);
+    scene.tweens.add({
+      targets: fish,
+      y: horizon - peak * L.s,
+      duration: 700,
+      yoyo: true,
+      ease: "Quad.easeOut",
+      onComplete: () => fish.destroy(),
+    });
+    scene.tweens.add({ targets: fish, x: x + dir * 70 * L.s, duration: 1400, ease: "Linear" });
+    scene.tweens.add({ targets: fish, angle: { from: dir * -35, to: dir * 35 }, duration: 1400, ease: "Sine.easeInOut" });
+  };
+  scene.time.addEvent({ delay: 5200, loop: true, callback: launch });
+  scene.time.delayedCall(1800, launch);
+}
+
+export function addScanlines(scene: Phaser.Scene, L: Layout): void {
+  const g = scene.add.graphics().setDepth(1000);
+  g.fillStyle(PALETTE.black, 0.1);
+  for (let y = 0; y < L.h; y += 3) {
+    g.fillRect(0, y, L.w, 1);
+  }
+  // Soft vignette at the top and bottom edges for a CRT feel.
+  g.fillStyle(PALETTE.black, 0.16);
+  g.fillRect(0, 0, L.w, L.h * 0.05);
+  g.fillRect(0, L.h * 0.95, L.w, L.h * 0.05);
+}
+
+export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, height: number, scale: number): void {
+  scene.add.rectangle(x, baseY - height / 2, 5 * scale, height, PALETTE.woodDark).setDepth(-40);
+  scene.add.circle(x, baseY - height, 5 * scale, PALETTE.gold).setDepth(-40);
+  const flag = scene.add
+    .image(x + 2, baseY - height + 8 * scale, TEXTURES.flag)
+    .setOrigin(0, 0.5)
+    .setDepth(-40)
+    .setScale(scale);
+  scene.tweens.add({
+    targets: flag,
+    scaleX: { from: scale, to: scale * 0.82 },
+    duration: 700,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+  scene.tweens.add({
+    targets: flag,
+    angle: { from: -2.5, to: 2.5 },
+    duration: 1100,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
 }
 
 function spawnIsland(scene: Phaser.Scene, L: Layout, horizon: number): void {
