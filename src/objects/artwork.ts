@@ -341,7 +341,7 @@ function addBg(scene: Phaser.Scene, L: Layout, key: string): Phaser.GameObjects.
 export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   addBg(scene, L, "beach-wave");
 
-  const horizon = Math.round(L.h * 0.45);
+  const horizon = Math.round(L.h * 0.46);
   spawnShips(scene, L, horizon);
   spawnWhale(scene, L, horizon);
   spawnKraken(scene, L, horizon);
@@ -379,11 +379,11 @@ export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, heigh
 function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.09;
+  const swimY = horizon + sea * 0.15;
   const whale = scene.add
     .sprite(-140, swimY, "whale-idle")
     .setDepth(-62)
-    .setScale(0.7 * s)
+    .setScale(0.5 * s)
     .setAlpha(0.82)
     .setFlipX(true)
     .play("whale-idle");
@@ -391,7 +391,7 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
   // Gentle breach: rises out of the swell and sinks back, on a slow loop.
   scene.tweens.add({
     targets: whale,
-    y: swimY - sea * 0.04,
+    y: swimY - sea * 0.02,
     duration: 4200,
     yoyo: true,
     repeat: -1,
@@ -403,17 +403,17 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.16;
+  const swimY = horizon + sea * 0.24;
   const kraken = scene.add
     .sprite(-260, swimY, "kraken-idle")
     .setDepth(-63)
-    .setScale(0.3 * s)
+    .setScale(0.22 * s)
     .setAlpha(0.8)
     .play("kraken-idle");
   scene.tweens.add({ targets: kraken, x: w + 260, duration: 52000, delay: 9000, repeat: -1, ease: "Linear" });
   scene.tweens.add({
     targets: kraken,
-    y: swimY - sea * 0.05,
+    y: swimY - sea * 0.02,
     duration: 5200,
     yoyo: true,
     repeat: -1,
@@ -425,18 +425,18 @@ function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.07;
+  const swimY = horizon + sea * 0.12;
   const shark = scene.add
     .sprite(-200, swimY, "shark-idle")
     .setDepth(-61)
-    .setScale(0.22 * s)
+    .setScale(0.16 * s)
     .setAlpha(0.85)
     .setFlipX(true)
     .play("shark-idle");
   scene.tweens.add({ targets: shark, x: w + 200, duration: 29000, delay: 20000, repeat: -1, ease: "Linear" });
   scene.tweens.add({
     targets: shark,
-    y: swimY - sea * 0.03,
+    y: swimY - sea * 0.02,
     duration: 2600,
     yoyo: true,
     repeat: -1,
@@ -448,8 +448,8 @@ function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.05, scale: 0.42 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.13, scale: 0.32 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.14, scale: 0.3 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.24, scale: 0.24 * s, duration: 56000, delay: 7000, rightward: false },
   ];
   for (const ship of ships) {
     const fromX = ship.rightward ? -180 : w + 180;
