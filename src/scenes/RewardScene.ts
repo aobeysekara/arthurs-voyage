@@ -37,6 +37,18 @@ export class RewardScene extends SeaScene {
       coinBurst(this, chestX, chestY - 20 * s, 18);
     });
 
+    // Celebratory firework bursts (Pirate Bomb explosion, CC0).
+    const firework = (fx: number, fy: number, delay: number): void => {
+      this.time.delayedCall(delay, () => {
+        const ex = this.add.sprite(fx, fy, "bomb-explode").setScale(1.1 * s).setDepth(45).play("bomb-explode");
+        ex.once("animationcomplete", () => ex.destroy());
+      });
+    };
+    firework(chestX, chestY - 30 * s, 520);
+    firework(L.cx - L.safeW * 0.28, L.top + L.safeH * 0.28, 900);
+    firework(L.cx + L.safeW * 0.3, L.top + L.safeH * 0.22, 1300);
+    firework(L.cx, L.top + L.safeH * 0.16, 1700);
+
     new Arthur(this, L.cx + L.safeW * 0.2, chestY + L.safeH * 0.04, 1.1 * s);
     addParrot(this, L.cx + L.safeW * 0.28, chestY - L.safeH * 0.04, 1.05 * s);
 
