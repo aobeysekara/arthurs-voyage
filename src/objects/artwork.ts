@@ -614,6 +614,8 @@ export function buildBackground(scene: Phaser.Scene, L: Layout, mood: Mood = MOO
   spawnClouds(scene, L, horizon);
   spawnShips(scene, L, horizon);
   spawnWhale(scene, L, horizon);
+  spawnKraken(scene, L, horizon);
+  spawnShark(scene, L, horizon);
   spawnGulls(scene, L, horizon);
   spawnBarrel(scene, L, horizon);
   spawnLeapingFish(scene, L, horizon);
@@ -826,6 +828,51 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
     targets: whale,
     y: swimY - sea * 0.12,
     duration: 4200,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+}
+
+// A kraken (crisp pixel art, big native frames) lurking deep, surfacing slowly.
+function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, h, s } = L;
+  const sea = h - horizon;
+  const swimY = horizon + sea * 0.52;
+  const kraken = scene.add
+    .sprite(-260, swimY, "kraken-idle")
+    .setDepth(-63)
+    .setScale(0.55 * s)
+    .setAlpha(0.78)
+    .play("kraken-idle");
+  scene.tweens.add({ targets: kraken, x: w + 260, duration: 52000, delay: 9000, repeat: -1, ease: "Linear" });
+  scene.tweens.add({
+    targets: kraken,
+    y: swimY - sea * 0.14,
+    duration: 5200,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+}
+
+// A shark cruising the mid-sea. Its art faces left, so flip it to swim rightward.
+function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, h, s } = L;
+  const sea = h - horizon;
+  const swimY = horizon + sea * 0.44;
+  const shark = scene.add
+    .sprite(-200, swimY, "shark-idle")
+    .setDepth(-61)
+    .setScale(0.34 * s)
+    .setAlpha(0.85)
+    .setFlipX(true)
+    .play("shark-idle");
+  scene.tweens.add({ targets: shark, x: w + 200, duration: 29000, delay: 20000, repeat: -1, ease: "Linear" });
+  scene.tweens.add({
+    targets: shark,
+    y: swimY - sea * 0.06,
+    duration: 2600,
     yoyo: true,
     repeat: -1,
     ease: "Sine.easeInOut",

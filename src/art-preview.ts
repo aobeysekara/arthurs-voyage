@@ -4,7 +4,7 @@ import { buildTextures } from "./objects/artwork";
 import { loadPirate, registerPirateAnims } from "./sprites/pirate";
 
 const W = 1280;
-const H = 900;
+const H = 1000;
 
 class PreviewScene extends Phaser.Scene {
   preload(): void {
@@ -29,8 +29,8 @@ class PreviewScene extends Phaser.Scene {
     };
 
     // Hero: animated Arthur (Captain) big on the left.
-    this.add.sprite(230, 360, "captain-idle").setScale(1.5).play("captain-idle");
-    label(20, 40, "ARTHUR (captain, 1.5x)");
+    this.add.sprite(230, 360, "captain-idle").setScale(3.0).play("captain-idle");
+    label(20, 40, "ARTHUR (captain, 3x)");
 
     // Remaining code-drawn art in a grid on the right.
     const keys: string[] = [
@@ -61,13 +61,17 @@ class PreviewScene extends Phaser.Scene {
       label(cx - cellW / 2 + 10, cy - cellH / 2 + 4, key);
     });
 
-    // Imported Pirate Bomb sprites (CC0), playing their animations (on top of bg).
-    const animKeys = ["captain-idle", "captain-run", "captain-attack", "bald-idle", "bald-attack", "whale-idle"];
+    // Imported sprites, playing their animations, each fit to a ~120px box.
+    const animKeys = [
+      "captain-idle", "captain-run", "captain-attack", "captain-telescope", "bald-idle",
+      "whale-idle", "kraken-idle", "kraken-attack", "shark-idle", "shark-attack",
+    ];
     animKeys.forEach((key, i) => {
-      const ax = 90 + (i % 3) * 150;
-      const ay = 720 + Math.floor(i / 3) * 120;
-      this.add.text(ax - 45, ay - 80, key, { fontFamily: "Arial", fontSize: "12px", color: "#9fe0ff" }).setDepth(10);
-      this.add.sprite(ax, ay, key).setScale(1.7).setDepth(10).play(key);
+      const ax = 95 + (i % 5) * 150;
+      const ay = 690 + Math.floor(i / 5) * 150;
+      this.add.text(ax - 64, ay - 76, key, { fontFamily: "Arial", fontSize: "11px", color: "#9fe0ff" }).setDepth(10);
+      const spr = this.add.sprite(ax, ay, key).setDepth(10).play(key);
+      spr.setScale(120 / Math.max(spr.width, spr.height));
     });
 
     (window as unknown as { __ready: boolean }).__ready = true;

@@ -1,9 +1,9 @@
 import Phaser from "phaser";
 import { TEXTURES } from "../config";
 
-// Arthur is an AI-sliced captain sprite (eye patch, cutlass and spyglass drawn
-// into the frames). Idle frames are ~190px tall; scale down to hero size.
-const HEIGHT_SCALE = 0.72;
+// Arthur is an AI-sliced, pixel-stylised captain sprite (eye patch, cutlass and
+// spyglass drawn into the frames). Idle frames are ~95px tall; scale up to hero size.
+const HEIGHT_SCALE = 1.45;
 
 export class Arthur extends Phaser.GameObjects.Sprite {
   private bob: Phaser.Tweens.Tween;
