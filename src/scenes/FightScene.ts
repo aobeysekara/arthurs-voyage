@@ -52,8 +52,8 @@ export class FightScene extends SeaScene {
     const groundY = L.bottom - L.safeH * 0.26;
     const stageL = L.left + 28 * s;
     const stageR = L.right - 28 * s;
-    this.attackRange = 132 * s;
-    const cfg = { scale: 1.3 * s, speed: 175 * s, gap: 104 * s, minGap: 74 * s, minX: stageL, maxX: stageR };
+    this.attackRange = 150 * s;
+    const cfg = { scale: 2.4 * s, speed: 175 * s, gap: 120 * s, minGap: 90 * s, minX: stageL, maxX: stageR };
 
     // Deck (a wooden plank strip the pirates stand on).
     const deck = this.add.graphics().setDepth(-10);
@@ -64,8 +64,8 @@ export class FightScene extends SeaScene {
 
     this.p1x = L.cx - L.safeW * 0.22;
     this.p2x = L.cx + L.safeW * 0.22;
-    this.p1 = new Fighter(this, this.p1x, groundY, TEXTURES.fighterA, 1, cfg);
-    this.p2 = new Fighter(this, this.p2x, groundY, TEXTURES.fighterB, -1, cfg);
+    this.p1 = new Fighter(this, this.p1x, groundY, "captain", 1, cfg);
+    this.p2 = new Fighter(this, this.p2x, groundY, "bald", -1, cfg);
 
     // Health bars + names (kept clear of the back button on the left).
     this.barInset = 78 * s;

@@ -12,7 +12,7 @@ export interface FighterConfig {
 }
 
 export class Fighter {
-  readonly sprite: Phaser.GameObjects.Image;
+  readonly sprite: Phaser.GameObjects.Sprite;
   health = 100;
   facing: number;
   koed = false;
@@ -25,17 +25,28 @@ export class Fighter {
   private hitDue = 0;
   private readonly base: number;
   private readonly cfg: FighterConfig;
+  private readonly char: string;
+  private currentAnim = "";
 
-  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, facing: number, cfg: FighterConfig) {
-    this.sprite = scene.add.image(x, y, texture).setOrigin(0.5, 1).setScale(cfg.scale);
+  constructor(scene: Phaser.Scene, x: number, y: number, char: string, facing: number, cfg: FighterConfig) {
+    this.char = char;
+    this.sprite = scene.add.sprite(x, y, `${char}-idle`).setOrigin(0.5, 0.9).setScale(cfg.scale);
     this.facing = facing;
     this.base = cfg.scale;
     this.cfg = cfg;
     this.sprite.setFlipX(facing < 0);
+    this.play("idle");
   }
 
   get x(): number {
     return this.sprite.x;
+  }
+
+  private play(anim: string): void {
+    const key = `${this.char}-${anim}`;
+    if (this.currentAnim === key) return;
+    this.currentAnim = key;
+    this.sprite.play(key, true);
   }
 
   canAct(now: number): boolean {
@@ -99,25 +110,28 @@ export class Fighter {
 
   private applyPose(now: number): void {
     const b = this.base;
-    let angle = 0;
     let sx = b;
     let sy = b;
     let tint: number | null = null;
     if (this.koed) {
-      angle = this.facing * 82;
+      this.play("dead");
     } else if (now < this.hitUntil) {
-      angle = -this.facing * 16;
+      this.play("hit");
       tint = 0xc24a3a;
     } else if (now < this.attackUntil) {
-      angle = this.facing * 14;
+      this.play("attack");
     } else if (this.blocking) {
+      this.play("idle");
       sx = b * 1.06;
       sy = b * 0.86;
       tint = 0x6f93c4;
+    } else if (Math.abs(this.vx) > 1) {
+      this.play("run");
+    } else {
+      this.play("idle");
     }
     this.sprite.setFlipX(this.facing < 0);
     this.sprite.setScale(sx, sy);
-    this.sprite.setAngle(angle);
     if (tint === null) this.sprite.clearTint();
     else this.sprite.setTint(tint);
   }
