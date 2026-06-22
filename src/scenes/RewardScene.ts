@@ -1,6 +1,6 @@
 import { SCENES, TEXTURES } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
-import { addParrot, coinBurst } from "../objects/artwork";
+import { coinBurst } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { SeaScene } from "./SeaScene";
 import { goldText, iconButton, pixelText, signboard, textButton } from "../ui/widgets";
@@ -50,7 +50,6 @@ export class RewardScene extends SeaScene {
     firework(L.cx, L.top + L.safeH * 0.16, 1700);
 
     new Arthur(this, L.cx + L.safeW * 0.2, chestY + L.safeH * 0.04, 1.1 * s);
-    addParrot(this, L.cx + L.safeW * 0.28, chestY - L.safeH * 0.04, 1.05 * s);
 
     const starGap = Math.min(64 * s, L.safeW / (data.total + 1));
     const startX = L.cx - (starGap * (data.total - 1)) / 2;

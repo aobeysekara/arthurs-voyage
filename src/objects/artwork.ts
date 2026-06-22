@@ -398,55 +398,6 @@ function drawParrot(g: Phaser.GameObjects.Graphics, rows: string[]): void {
   drawPixels(g, rows, PARROT_PAL, 4);
 }
 
-// A cutlass held pointing down at Arthur's side.
-function drawHeldSword(g: Phaser.GameObjects.Graphics): void {
-  const O = 0x1a1209;
-  const steel = 0xc4ccd2;
-  const steelHi = 0xeef2f5;
-  const gold = 0xc8a24a;
-  const goldD = 0x8a6c2c;
-  const grip = 0x5a3a22;
-  g.fillStyle(O, 1);
-  g.fillRect(5, 0, 5, 16); // grip block
-  g.fillStyle(grip, 1);
-  g.fillRect(6, 2, 3, 12);
-  g.fillStyle(gold, 1);
-  g.fillRect(5, 0, 5, 2); // pommel
-  g.fillStyle(O, 1);
-  g.fillRect(1, 15, 13, 5); // crossguard outline
-  g.fillStyle(gold, 1);
-  g.fillRect(2, 16, 11, 3);
-  g.fillStyle(goldD, 1);
-  g.fillRect(2, 18, 11, 1);
-  g.fillStyle(O, 1);
-  g.fillTriangle(4, 20, 11, 20, 7, 46); // blade outline
-  g.fillStyle(steel, 1);
-  g.fillTriangle(5, 21, 10, 21, 7, 44);
-  g.fillStyle(steelHi, 1);
-  g.fillRect(6, 22, 1, 19); // edge highlight
-}
-
-// A brass spyglass.
-function drawHeldScope(g: Phaser.GameObjects.Graphics): void {
-  const O = 0x1a1209;
-  const brass = 0xc89a3a;
-  const brassD = 0x8a6420;
-  const lens = 0xbfe0ea;
-  g.fillStyle(O, 1);
-  g.fillRect(0, 1, 36, 11); // body outline
-  g.fillStyle(brassD, 1);
-  g.fillRect(1, 2, 34, 9);
-  g.fillStyle(brass, 1);
-  g.fillRect(1, 3, 34, 4); // highlight band
-  g.fillStyle(O, 1);
-  g.fillRect(11, 1, 2, 11); // ring
-  g.fillRect(23, 1, 2, 11); // ring
-  g.fillStyle(lens, 1);
-  g.fillRect(33, 3, 3, 7); // objective lens
-  g.fillStyle(brassD, 1);
-  g.fillRect(0, 3, 2, 6); // eyepiece
-}
-
 function drawFish(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0x5f7a78, 1);
   g.fillTriangle(2, 13, 14, 4, 14, 22); // tail
@@ -538,8 +489,6 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.island, 170, 110, drawIsland);
   make(TEXTURES.parrot, 56, 64, (g) => drawParrot(g, PARROT_A));
   make(TEXTURES.parrotFlap, 56, 64, (g) => drawParrot(g, PARROT_B));
-  make(TEXTURES.heldSword, 14, 46, drawHeldSword);
-  make(TEXTURES.heldScope, 36, 12, drawHeldScope);
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);
@@ -930,38 +879,6 @@ export function coinBurst(scene: Phaser.Scene, x: number, y: number, count = 14)
       onComplete: () => particle.destroy(),
     });
   }
-}
-
-export function addParrot(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  scale = 1.1,
-): Phaser.GameObjects.Image {
-  const parrot = scene.add.image(x, y, TEXTURES.parrot).setScale(scale);
-  // Flap the wings by alternating the two frames.
-  scene.time.addEvent({
-    delay: 260,
-    loop: true,
-    callback: () => parrot.setTexture(parrot.texture.key === TEXTURES.parrot ? TEXTURES.parrotFlap : TEXTURES.parrot),
-  });
-  scene.tweens.add({
-    targets: parrot,
-    y: y - 6,
-    duration: 900,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
-  scene.tweens.add({
-    targets: parrot,
-    angle: { from: -5, to: 5 },
-    duration: 1300,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
-  return parrot;
 }
 
 function spawnGulls(scene: Phaser.Scene, L: Layout, horizon: number): void {

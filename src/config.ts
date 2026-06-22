@@ -51,8 +51,6 @@ export const TEXTURES = {
   island: "island",
   parrot: "parrot",
   parrotFlap: "parrot-flap",
-  heldSword: "held-sword",
-  heldScope: "held-scope",
   fish: "fish",
   barrel: "barrel",
   flag: "flag",

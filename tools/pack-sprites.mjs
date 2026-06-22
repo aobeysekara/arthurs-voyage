@@ -18,33 +18,20 @@ if (!SRC) {
 const OUT_DIR = resolve("public/assets/pirate");
 mkdirSync(OUT_DIR, { recursive: true });
 
-// Redden the Captain's pink coat to Arthur's brand red. The coat shades are the
-// only colours where red is dominant and blue exceeds green; skin (blue<green),
-// gold (blue<green) and steel/hat (blue dominant) are left untouched.
-function pinkToRed(data) {
-  for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] < 8) continue;
-    const r = data[i], g = data[i + 1], b = data[i + 2];
-    if (r === Math.max(r, g, b) && b > g && r > 120 && r - g > 30) {
-      data[i + 1] = Math.round(g * 0.55);
-      data[i + 2] = Math.round(g * 0.42);
-    }
-  }
-}
+// Arthur (the captain-* keys) is sliced from an AI sprite sheet by
+// tools/extract-arthur.mjs, not from the Pirate Bomb pack, so we only reference
+// those strips here (they must already exist in public/assets/pirate/).
+const CAPTAIN_SHEETS = {
+  "captain-idle": { url: "assets/pirate/arthur-idle.png", frameWidth: 155, frameHeight: 190, frames: 4, fps: 6, repeat: -1 },
+  "captain-run": { url: "assets/pirate/arthur-run.png", frameWidth: 165, frameHeight: 196, frames: 4, fps: 10, repeat: -1 },
+  "captain-attack": { url: "assets/pirate/arthur-attack.png", frameWidth: 221, frameHeight: 206, frames: 5, fps: 14, repeat: 0 },
+  "captain-telescope": { url: "assets/pirate/arthur-telescope.png", frameWidth: 210, frameHeight: 206, frames: 4, fps: 8, repeat: 0 },
+  "captain-hit": { url: "assets/pirate/arthur-hit.png", frameWidth: 351, frameHeight: 180, frames: 1, fps: 12, repeat: 0 },
+  "captain-dead": { url: "assets/pirate/arthur-dead.png", frameWidth: 351, frameHeight: 180, frames: 4, fps: 8, repeat: 0 },
+};
 
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
 const CHARS = {
-  captain: {
-    dir: "5-Enemy-Captain",
-    recolor: pinkToRed,
-    anims: {
-      idle: ["1-Idle", 14, -1],
-      run: ["2-Run", 18, -1],
-      attack: ["7-Attack", 18, 0],
-      hit: ["9-Hit", 18, 0],
-      dead: ["10-Dead Hit", 14, 0],
-    },
-  },
   bald: {
     dir: "2-Enemy-Bald Pirate",
     anims: {
@@ -104,7 +91,7 @@ function packStrip(files, outName, recolor) {
   return { w, h, count: frames.length };
 }
 
-const manifest = { sheets: {} };
+const manifest = { sheets: { ...CAPTAIN_SHEETS } };
 
 for (const [char, cfg] of Object.entries(CHARS)) {
   for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {

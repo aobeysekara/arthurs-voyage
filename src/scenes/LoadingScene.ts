@@ -31,7 +31,7 @@ export class LoadingScene extends SeaScene {
     }
 
     // Two pirates duelling.
-    const a = this.add.sprite(cx - gap, cy, "captain-idle").setOrigin(0.5, 0.9).setScale(1.9 * s).play("captain-idle");
+    const a = this.add.sprite(cx - gap, cy, "captain-idle").setOrigin(0.5, 0.9).setScale(0.72 * s).play("captain-idle");
     const b = this.add.sprite(cx + gap, cy, "bald-idle").setOrigin(0.5, 0.9).setScale(1.9 * s).setFlipX(true).play("bald-idle");
     this.tweens.add({
       targets: a,

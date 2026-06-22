@@ -1,7 +1,7 @@
 import { SCENES, TEXTURES } from "../config";
 import { UI_STRINGS } from "../i18n/languages";
 import Phaser from "phaser";
-import { addFlagpole, addParrot } from "../objects/artwork";
+import { addFlagpole } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { SeaScene } from "./SeaScene";
 import { gameState, getTreasure } from "../state/gameState";
@@ -40,7 +40,6 @@ export class TitleScene extends SeaScene {
       (muteBtn.getAt(muteBtn.length - 1) as Phaser.GameObjects.Image).setTexture(muteIcon());
     }, 56 * L.s);
     new Arthur(this, L.cx, L.cy + L.safeH * 0.08, 1.7 * L.s);
-    addParrot(this, L.cx + 150 * L.s, L.cy - L.safeH * 0.02, 1.35 * L.s);
 
     const btnY = L.bottom - L.safeH * 0.1;
     textButton(this, L.cx - 150 * L.s, btnY, UI_STRINGS.start, () => this.transitionTo(SCENES.language), {

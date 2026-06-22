@@ -5,7 +5,7 @@ import type { WordItem } from "../data/words";
 import { LEVELS, wordFor } from "../data/words";
 import { distractorLetters, lettersFor, selectWords } from "../core/words";
 import { shuffle } from "../core/shuffle";
-import { addParrot, coinBurst, emojiTexture, MOODS, type Mood } from "../objects/artwork";
+import { coinBurst, emojiTexture, MOODS, type Mood } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
@@ -134,7 +134,6 @@ export class GameScene extends SeaScene {
     this.add.sprite(L.left + 150 * s, deckTop + 4 * s, "candle").setOrigin(0.5, 1).setDepth(-17).setScale(1.2 * s).play("candle");
 
     this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 0.82 * s);
-    addParrot(this, L.left + 104 * s, L.bottom - L.safeH * 0.23 - 58 * s, 0.78 * s);
 
     iconButton(this, L.left + 40 * s, L.top + 34 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
     iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, TEXTURES.iconSpeaker, () => this.speakWord(), 58 * s);

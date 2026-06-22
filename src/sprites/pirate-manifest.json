@@ -1,43 +1,51 @@
 {
   "sheets": {
     "captain-idle": {
-      "url": "assets/pirate/captain-idle.png",
-      "frameWidth": 80,
-      "frameHeight": 72,
-      "frames": 32,
-      "fps": 14,
+      "url": "assets/pirate/arthur-idle.png",
+      "frameWidth": 155,
+      "frameHeight": 190,
+      "frames": 4,
+      "fps": 6,
       "repeat": -1
     },
     "captain-run": {
-      "url": "assets/pirate/captain-run.png",
-      "frameWidth": 80,
-      "frameHeight": 72,
-      "frames": 14,
-      "fps": 18,
+      "url": "assets/pirate/arthur-run.png",
+      "frameWidth": 165,
+      "frameHeight": 196,
+      "frames": 4,
+      "fps": 10,
       "repeat": -1
     },
     "captain-attack": {
-      "url": "assets/pirate/captain-attack.png",
-      "frameWidth": 80,
-      "frameHeight": 72,
-      "frames": 7,
-      "fps": 18,
+      "url": "assets/pirate/arthur-attack.png",
+      "frameWidth": 221,
+      "frameHeight": 206,
+      "frames": 5,
+      "fps": 14,
+      "repeat": 0
+    },
+    "captain-telescope": {
+      "url": "assets/pirate/arthur-telescope.png",
+      "frameWidth": 210,
+      "frameHeight": 206,
+      "frames": 4,
+      "fps": 8,
       "repeat": 0
     },
     "captain-hit": {
-      "url": "assets/pirate/captain-hit.png",
-      "frameWidth": 80,
-      "frameHeight": 72,
-      "frames": 8,
-      "fps": 18,
+      "url": "assets/pirate/arthur-hit.png",
+      "frameWidth": 351,
+      "frameHeight": 180,
+      "frames": 1,
+      "fps": 12,
       "repeat": 0
     },
     "captain-dead": {
-      "url": "assets/pirate/captain-dead.png",
-      "frameWidth": 80,
-      "frameHeight": 72,
-      "frames": 6,
-      "fps": 14,
+      "url": "assets/pirate/arthur-dead.png",
+      "frameWidth": 351,
+      "frameHeight": 180,
+      "frames": 4,
+      "fps": 8,
       "repeat": 0
     },
     "bald-idle": {

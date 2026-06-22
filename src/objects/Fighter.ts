@@ -30,9 +30,12 @@ export class Fighter {
 
   constructor(scene: Phaser.Scene, x: number, y: number, char: string, facing: number, cfg: FighterConfig) {
     this.char = char;
-    this.sprite = scene.add.sprite(x, y, `${char}-idle`).setOrigin(0.5, 0.9).setScale(cfg.scale);
+    // The captain's frames are ~190px tall vs the bald rival's 67px, so it needs
+    // a much smaller scale to read at a similar on-screen height.
+    const scl = char === "captain" ? cfg.scale * 0.375 : cfg.scale;
+    this.sprite = scene.add.sprite(x, y, `${char}-idle`).setOrigin(0.5, 0.9).setScale(scl);
     this.facing = facing;
-    this.base = cfg.scale;
+    this.base = scl;
     this.cfg = cfg;
     this.sprite.setFlipX(facing < 0);
     this.play("idle");
