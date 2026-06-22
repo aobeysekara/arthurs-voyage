@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
+import { applyCRT } from "../fx/crt";
 
 // Render a pixel-map (array of equal-length rows) as crisp pixel-art cells.
 function drawPixels(
@@ -695,27 +696,31 @@ function spawnLeapingFish(scene: Phaser.Scene, L: Layout, horizon: number): void
 }
 
 export function addScanlines(scene: Phaser.Scene, L: Layout): void {
-  // Vignette: a soft dark gradient on every edge, built from thin fading strips.
-  const v = scene.add.graphics().setDepth(998);
-  const edge = Math.min(L.w, L.h) * 0.18;
-  const step = 3;
-  for (let k = 0; k < edge; k += step) {
-    const a = 0.5 * (1 - k / edge);
-    v.fillStyle(0x000000, a);
-    v.fillRect(0, k, L.w, step); // top
-    v.fillRect(0, L.h - k - step, L.w, step); // bottom
-    v.fillRect(k, 0, step, L.h); // left
-    v.fillRect(L.w - k - step, 0, step, L.h); // right
-  }
+  // On WebGL the CRT post-FX shader handles curvature, scanlines, aberration
+  // and vignette; only draw those by hand as a Canvas fallback.
+  const shader = applyCRT(scene);
 
-  // Scanlines.
-  const g = scene.add.graphics().setDepth(1000);
-  g.fillStyle(PALETTE.black, 0.13);
-  for (let y = 0; y < L.h; y += 3) {
-    g.fillRect(0, y, L.w, 1);
+  if (!shader) {
+    // Vignette: a soft dark gradient on every edge, built from thin fading strips.
+    const v = scene.add.graphics().setDepth(998);
+    const edge = Math.min(L.w, L.h) * 0.18;
+    const step = 3;
+    for (let k = 0; k < edge; k += step) {
+      const a = 0.5 * (1 - k / edge);
+      v.fillStyle(0x000000, a);
+      v.fillRect(0, k, L.w, step); // top
+      v.fillRect(0, L.h - k - step, L.w, step); // bottom
+      v.fillRect(k, 0, step, L.h); // left
+      v.fillRect(L.w - k - step, 0, step, L.h); // right
+    }
+    v.fillStyle(PALETTE.black, 0.13);
+    for (let y = 0; y < L.h; y += 3) {
+      v.fillRect(0, y, L.w, 1);
+    }
   }
 
   // CRT bezel: a chunky dark frame with a faint gold inner edge.
+  const g = scene.add.graphics().setDepth(1000);
   g.lineStyle(Math.max(8, 10 * L.s), 0x0a0806, 1);
   g.strokeRoundedRect(3, 3, L.w - 6, L.h - 6, 26);
   g.lineStyle(2, PALETTE.gold, 0.25);
