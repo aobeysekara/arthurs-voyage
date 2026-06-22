@@ -1,0 +1,133 @@
+// Packs Pixel Frog "Pirate Bomb" (CC0) per-frame PNGs into horizontal sprite
+// strips under public/assets/pirate/, and writes a manifest the game loads.
+//
+// Source art: https://pixelfrog-assets.itch.io/pirate-bomb (CC0, no attribution
+// required). Only the packed strips are committed; the per-frame source tree is
+// not. Re-run with the extracted pack:
+//   node tools/pack-sprites.mjs /path/to/PirateBomb/Assets/Sprites
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { PNG } from "pngjs";
+
+const SRC = process.argv[2];
+if (!SRC) {
+  console.error("usage: node tools/pack-sprites.mjs <pack-Sprites-dir>");
+  process.exit(1);
+}
+
+const OUT_DIR = resolve("public/assets/pirate");
+mkdirSync(OUT_DIR, { recursive: true });
+
+// Redden the Captain's pink coat to Arthur's brand red. The coat shades are the
+// only colours where red is dominant and blue exceeds green; skin (blue<green),
+// gold (blue<green) and steel/hat (blue dominant) are left untouched.
+function pinkToRed(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 8) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    if (r === Math.max(r, g, b) && b > g && r > 120 && r - g > 30) {
+      data[i + 1] = Math.round(g * 0.55);
+      data[i + 2] = Math.round(g * 0.42);
+    }
+  }
+}
+
+// character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
+const CHARS = {
+  captain: {
+    dir: "5-Enemy-Captain",
+    recolor: pinkToRed,
+    anims: {
+      idle: ["1-Idle", 14, -1],
+      run: ["2-Run", 18, -1],
+      attack: ["7-Attack", 18, 0],
+      hit: ["9-Hit", 18, 0],
+      dead: ["10-Dead Hit", 14, 0],
+    },
+  },
+  bald: {
+    dir: "2-Enemy-Bald Pirate",
+    anims: {
+      idle: ["1-Idle", 14, -1],
+      run: ["2-Run", 18, -1],
+      attack: ["7-Attack", 18, 0],
+      hit: ["8-Hit", 18, 0],
+      dead: ["9-Dead Hit", 14, 0],
+    },
+  },
+  whale: {
+    dir: "6-Enemy-Whale",
+    anims: {
+      idle: ["1-Idle", 12, -1],
+      attack: ["7-Attack", 16, 0],
+    },
+  },
+};
+
+// standalone object animations
+const OBJECTS = {
+  "bomb-on": ["7-Objects/1-BOMB/2-Bomb On", 14, -1],
+  "bomb-explode": ["7-Objects/1-BOMB/3-Explotion", 18, 0],
+  "cannon-idle": ["7-Objects/16-Enemy-Cannon/1-Idle", 6, -1],
+  "cannon-attack": ["7-Objects/16-Enemy-Cannon/2-Attack", 18, 0],
+};
+
+function frameFiles(dir) {
+  return readdirSync(dir)
+    .filter((f) => /^\d+\.png$/.test(f))
+    .sort((a, b) => parseInt(a) - parseInt(b))
+    .map((f) => join(dir, f));
+}
+
+function packStrip(files, outName, recolor) {
+  const frames = files.map((f) => PNG.sync.read(readFileSync(f)));
+  const w = frames[0].width;
+  const h = frames[0].height;
+  for (const fr of frames) {
+    if (fr.width !== w || fr.height !== h) {
+      throw new Error(`non-uniform frame in ${outName}: ${fr.width}x${fr.height} vs ${w}x${h}`);
+    }
+  }
+  const strip = new PNG({ width: w * frames.length, height: h });
+  frames.forEach((fr, i) => {
+    PNG.bitblt(fr, strip, 0, 0, w, h, i * w, 0);
+  });
+  if (recolor) recolor(strip.data);
+  writeFileSync(join(OUT_DIR, `${outName}.png`), PNG.sync.write(strip));
+  return { w, h, count: frames.length };
+}
+
+const manifest = { sheets: {} };
+
+for (const [char, cfg] of Object.entries(CHARS)) {
+  for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {
+    const key = `${char}-${anim}`;
+    const { w, h, count } = packStrip(frameFiles(join(SRC, cfg.dir, sub)), key, cfg.recolor);
+    manifest.sheets[key] = { url: `assets/pirate/${key}.png`, frameWidth: w, frameHeight: h, frames: count, fps, repeat };
+    console.log(`${key}: ${count} frames @ ${w}x${h}`);
+  }
+}
+
+for (const [key, [sub, fps, repeat]] of Object.entries(OBJECTS)) {
+  const { w, h, count } = packStrip(frameFiles(join(SRC, sub)), key);
+  manifest.sheets[key] = { url: `assets/pirate/${key}.png`, frameWidth: w, frameHeight: h, frames: count, fps, repeat };
+  console.log(`${key}: ${count} frames @ ${w}x${h}`);
+}
+
+// single-image props (no animation)
+const PROPS = {
+  "pirate-barrel": "7-Objects/12-Other Objects/Barrel.png",
+  "bomb-off": "7-Objects/1-BOMB/1-Bomb Off/1.png",
+  cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
+};
+manifest.props = {};
+for (const [key, rel] of Object.entries(PROPS)) {
+  const img = PNG.sync.read(readFileSync(join(SRC, rel)));
+  writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(img));
+  manifest.props[key] = { url: `assets/pirate/${key}.png`, width: img.width, height: img.height };
+  console.log(`${key}: prop ${img.width}x${img.height}`);
+}
+
+mkdirSync(resolve("src/sprites"), { recursive: true });
+writeFileSync(resolve("src/sprites/pirate-manifest.json"), JSON.stringify(manifest, null, 2));
+console.log("wrote src/sprites/pirate-manifest.json");

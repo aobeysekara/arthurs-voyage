@@ -1,0 +1,149 @@
+{
+  "sheets": {
+    "captain-idle": {
+      "url": "assets/pirate/captain-idle.png",
+      "frameWidth": 80,
+      "frameHeight": 72,
+      "frames": 32,
+      "fps": 14,
+      "repeat": -1
+    },
+    "captain-run": {
+      "url": "assets/pirate/captain-run.png",
+      "frameWidth": 80,
+      "frameHeight": 72,
+      "frames": 14,
+      "fps": 18,
+      "repeat": -1
+    },
+    "captain-attack": {
+      "url": "assets/pirate/captain-attack.png",
+      "frameWidth": 80,
+      "frameHeight": 72,
+      "frames": 7,
+      "fps": 18,
+      "repeat": 0
+    },
+    "captain-hit": {
+      "url": "assets/pirate/captain-hit.png",
+      "frameWidth": 80,
+      "frameHeight": 72,
+      "frames": 8,
+      "fps": 18,
+      "repeat": 0
+    },
+    "captain-dead": {
+      "url": "assets/pirate/captain-dead.png",
+      "frameWidth": 80,
+      "frameHeight": 72,
+      "frames": 6,
+      "fps": 14,
+      "repeat": 0
+    },
+    "bald-idle": {
+      "url": "assets/pirate/bald-idle.png",
+      "frameWidth": 63,
+      "frameHeight": 67,
+      "frames": 34,
+      "fps": 14,
+      "repeat": -1
+    },
+    "bald-run": {
+      "url": "assets/pirate/bald-run.png",
+      "frameWidth": 63,
+      "frameHeight": 67,
+      "frames": 14,
+      "fps": 18,
+      "repeat": -1
+    },
+    "bald-attack": {
+      "url": "assets/pirate/bald-attack.png",
+      "frameWidth": 63,
+      "frameHeight": 67,
+      "frames": 12,
+      "fps": 18,
+      "repeat": 0
+    },
+    "bald-hit": {
+      "url": "assets/pirate/bald-hit.png",
+      "frameWidth": 63,
+      "frameHeight": 67,
+      "frames": 8,
+      "fps": 18,
+      "repeat": 0
+    },
+    "bald-dead": {
+      "url": "assets/pirate/bald-dead.png",
+      "frameWidth": 63,
+      "frameHeight": 67,
+      "frames": 6,
+      "fps": 14,
+      "repeat": 0
+    },
+    "whale-idle": {
+      "url": "assets/pirate/whale-idle.png",
+      "frameWidth": 68,
+      "frameHeight": 46,
+      "frames": 44,
+      "fps": 12,
+      "repeat": -1
+    },
+    "whale-attack": {
+      "url": "assets/pirate/whale-attack.png",
+      "frameWidth": 68,
+      "frameHeight": 46,
+      "frames": 11,
+      "fps": 16,
+      "repeat": 0
+    },
+    "bomb-on": {
+      "url": "assets/pirate/bomb-on.png",
+      "frameWidth": 96,
+      "frameHeight": 108,
+      "frames": 10,
+      "fps": 14,
+      "repeat": -1
+    },
+    "bomb-explode": {
+      "url": "assets/pirate/bomb-explode.png",
+      "frameWidth": 96,
+      "frameHeight": 108,
+      "frames": 9,
+      "fps": 18,
+      "repeat": 0
+    },
+    "cannon-idle": {
+      "url": "assets/pirate/cannon-idle.png",
+      "frameWidth": 62,
+      "frameHeight": 46,
+      "frames": 1,
+      "fps": 6,
+      "repeat": -1
+    },
+    "cannon-attack": {
+      "url": "assets/pirate/cannon-attack.png",
+      "frameWidth": 62,
+      "frameHeight": 46,
+      "frames": 9,
+      "fps": 18,
+      "repeat": 0
+    }
+  },
+  "props": {
+    "pirate-barrel": {
+      "url": "assets/pirate/pirate-barrel.png",
+      "width": 42,
+      "height": 44
+    },
+    "bomb-off": {
+      "url": "assets/pirate/bomb-off.png",
+      "width": 96,
+      "height": 108
+    },
+    "cannonball": {
+      "url": "assets/pirate/cannonball.png",
+      "width": 30,
+      "height": 30
+    }
+  }
+}
