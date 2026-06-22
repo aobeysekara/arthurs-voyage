@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { COLOURS_CSS, FONT_FAMILY, PALETTE, TEXTURES } from "../config";
+import { COLOURS_CSS, FONT_FAMILY, PALETTE } from "../config";
 
 export function pixelText(
   scene: Phaser.Scene,
@@ -117,7 +117,7 @@ export function iconButton(
   size = 88,
 ): Phaser.GameObjects.Container {
   const shadow = scene.add.circle(0, size * 0.06, size / 2, 0x000000, 0.28);
-  const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
+  const image = scene.add.image(0, 0, "button-round").setDisplaySize(size, size);
   const label = iconGlyph(scene, icon, size);
   const container = scene.add.container(x, y, [shadow, image, label]);
   container.setSize(size, size);
@@ -150,7 +150,7 @@ export function holdButton(
   size: number,
   onPress?: () => void,
 ): HoldButton {
-  const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
+  const image = scene.add.image(0, 0, "button-round").setDisplaySize(size, size);
   const label = iconGlyph(scene, icon, size);
   const container = scene.add.container(x, y, [image, label]);
   container.setSize(size, size);
@@ -162,11 +162,13 @@ export function holdButton(
   const state: HoldButton = { down: false, container };
   const press = (): void => {
     state.down = true;
+    image.setTexture("button-round-press");
     container.setScale(0.92);
     onPress?.();
   };
   const release = (): void => {
     state.down = false;
+    image.setTexture("button-round");
     container.setScale(1);
   };
   container.on("pointerdown", press);
@@ -187,37 +189,11 @@ export function textButton(
   const width = options.width ?? 320;
   const height = options.height ?? 84;
   const fontSize = options.fontSize ?? 26;
-  const r = Math.min(18, height / 2.4);
 
-  const g = scene.add.graphics();
-  const hw = width / 2;
-  const hh = height / 2;
-  g.fillStyle(PALETTE.black, 0.3);
-  g.fillRoundedRect(-hw, -hh + 6, width, height, r);
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillRoundedRect(-hw, -hh, width, height, r);
-  g.fillStyle(PALETTE.red, 1);
-  g.fillRoundedRect(-hw + 5, -hh + 5, width - 10, height - 10, r - 3);
-  // Bottom bevel (darker) then glossy top highlight.
-  g.fillStyle(0x7e3128, 1);
-  g.fillRoundedRect(-hw + 5, hh - 14, width - 10, 9, r - 3);
-  g.fillStyle(PALETTE.white, 0.14);
-  g.fillRoundedRect(-hw + 9, -hh + 9, width - 18, height * 0.34, r - 4);
-  g.lineStyle(3, PALETTE.gold, 1);
-  g.strokeRoundedRect(-hw + 5, -hh + 5, width - 10, height - 10, r - 3);
-  // Brass rivets in the corners.
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      g.fillStyle(PALETTE.gold, 1);
-      g.fillCircle(sx * (hw - 14), sy * (hh - 12), 3.2);
-      g.fillStyle(PALETTE.goldDark, 1);
-      g.fillCircle(sx * (hw - 14), sy * (hh - 12), 1.4);
-    }
-  }
-
+  const image = scene.add.image(0, 0, "wood-button").setDisplaySize(width, height);
   const label = pixelText(scene, 0, 0, text, fontSize, COLOURS_CSS.gold);
 
-  const container = scene.add.container(x, y, [g, label]);
+  const container = scene.add.container(x, y, [image, label]);
   container.setSize(width, height);
   // Top-left hit-area coords (Phaser offsets by the display origin), padded for forgiving taps.
   const pad = 16;
@@ -226,11 +202,20 @@ export function textButton(
     hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     useHandCursor: true,
   });
+  const setBtn = (key: string): void => {
+    image.setTexture(key);
+    image.setDisplaySize(width, height);
+  };
   container.on("pointerover", () => container.setScale(1.05));
-  container.on("pointerout", () => container.setScale(1));
+  container.on("pointerout", () => {
+    container.setScale(1);
+    setBtn("wood-button");
+  });
   container.on("pointerdown", () => {
+    setBtn("wood-button-press");
     scene.tweens.add({ targets: container, scale: 0.95, duration: 80, yoyo: true });
     onClick();
   });
+  container.on("pointerup", () => setBtn("wood-button"));
   return container;
 }

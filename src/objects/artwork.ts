@@ -2,36 +2,6 @@ import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
 
-function drawTile(g: Phaser.GameObjects.Graphics, size: number): void {
-  g.fillStyle(PALETTE.woodDark, 1);
-  g.fillRoundedRect(0, 0, size, size, 10);
-  g.fillStyle(PALETTE.woodLight, 1);
-  g.fillRoundedRect(4, 4, size - 8, size - 8, 8);
-  g.fillStyle(PALETTE.plank, 1);
-  g.fillRoundedRect(8, 8, size - 16, size - 16, 6);
-  // Plank grain.
-  g.fillStyle(PALETTE.woodLight, 0.5);
-  g.fillRect(12, size * 0.32, size - 24, 2);
-  g.fillRect(12, size * 0.62, size - 24, 2);
-}
-
-function drawSlot(g: Phaser.GameObjects.Graphics, size: number): void {
-  g.fillStyle(PALETTE.black, 0.28);
-  g.fillRoundedRect(0, 0, size, size, 10);
-  g.lineStyle(4, PALETTE.parchment, 0.9);
-  g.strokeRoundedRect(3, 3, size - 6, size - 6, 8);
-}
-
-function drawWoodButton(g: Phaser.GameObjects.Graphics, size: number): void {
-  const r = size / 2;
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillCircle(r, r, r);
-  g.fillStyle(PALETTE.wood, 1);
-  g.fillCircle(r, r, r - 5);
-  g.fillStyle(PALETTE.woodLight, 1);
-  g.fillCircle(r, r, r - 12);
-}
-
 function starPoints(cx: number, cy: number, outer: number, inner: number): number[] {
   const points: number[] = [];
   for (let i = 0; i < 10; i++) {
@@ -87,69 +57,6 @@ function drawPorthole(g: Phaser.GameObjects.Graphics, size: number): void {
     g.fillCircle(r + Math.cos(a) * (r - 7), r + Math.sin(a) * (r - 7), 2.5);
   }
 }
-
-function icon(
-  g: Phaser.GameObjects.Graphics,
-  key: keyof typeof TEXTURES_ICON,
-): void {
-  const c = PALETTE.cream;
-  const gold = PALETTE.gold;
-  const blade = 0xc9d1d3;
-  if (key === "iconBack") {
-    g.fillStyle(c, 1);
-    g.fillRect(5, 14, 4, 4);
-    g.fillRect(9, 10, 4, 4);
-    g.fillRect(9, 18, 4, 4);
-    g.fillRect(13, 6, 4, 4);
-    g.fillRect(13, 22, 4, 4);
-    g.fillRect(13, 13, 16, 6);
-  } else if (key === "iconSpeaker" || key === "iconMute") {
-    g.fillStyle(c, 1);
-    g.fillRect(5, 13, 5, 6);
-    g.fillTriangle(10, 16, 18, 8, 18, 24);
-    if (key === "iconSpeaker") {
-      g.fillStyle(c, 1);
-      g.fillRect(21, 14, 2, 4);
-      g.fillRect(24, 12, 2, 8);
-      g.fillRect(27, 10, 2, 12);
-    } else {
-      g.lineStyle(3, PALETTE.red, 1);
-      g.lineBetween(21, 10, 29, 22);
-      g.lineBetween(29, 10, 21, 22);
-    }
-  } else if (key === "iconTelescope") {
-    g.lineStyle(7, gold, 1);
-    g.lineBetween(7, 25, 23, 9);
-    g.fillStyle(PALETTE.goldDark, 1);
-    g.fillRect(21, 5, 8, 8);
-    g.fillStyle(c, 0.8);
-    g.fillRect(6, 22, 5, 5);
-  } else if (key === "iconSword") {
-    g.lineStyle(3, blade, 1);
-    g.lineBetween(7, 25, 25, 7);
-    g.lineBetween(25, 25, 7, 7);
-    g.fillStyle(gold, 1);
-    g.fillRect(4, 23, 6, 5);
-    g.fillRect(22, 23, 6, 5);
-  } else if (key === "iconShield") {
-    g.fillStyle(PALETTE.goldDark, 1);
-    g.fillPoints(toPointArray([6, 6, 26, 6, 26, 17, 16, 27, 6, 17]), true);
-    g.fillStyle(gold, 1);
-    g.fillPoints(toPointArray([9, 9, 23, 9, 23, 16, 16, 23, 9, 16]), true);
-    g.fillStyle(PALETTE.red, 1);
-    g.fillRect(14, 11, 4, 11);
-    g.fillRect(10, 14, 12, 4);
-  }
-}
-
-const TEXTURES_ICON = {
-  iconBack: 0,
-  iconSpeaker: 0,
-  iconMute: 0,
-  iconTelescope: 0,
-  iconSword: 0,
-  iconShield: 0,
-} as const;
 
 export function makeGlow(scene: Phaser.Scene): void {
   if (scene.textures.exists(TEXTURES.glow)) return;
@@ -303,9 +210,6 @@ export function buildTextures(scene: Phaser.Scene): void {
     g.destroy();
   };
 
-  make(TEXTURES.tile, 96, 96, (g) => drawTile(g, 96));
-  make(TEXTURES.slot, 88, 88, (g) => drawSlot(g, 88));
-  make(TEXTURES.woodButton, 88, 88, (g) => drawWoodButton(g, 88));
   make(TEXTURES.star, 64, 64, (g) => drawStar(g, 64));
   make(TEXTURES.coin, 44, 44, (g) => drawCoin(g, 44));
   make(TEXTURES.cloud, 144, 66, drawCloud);
@@ -317,12 +221,6 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.shark, 72, 40, drawShark);
   make(TEXTURES.foam, 96, 28, drawFoam);
   make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));
-  make(TEXTURES.iconBack, 34, 34, (g) => icon(g, "iconBack"));
-  make(TEXTURES.iconSpeaker, 34, 34, (g) => icon(g, "iconSpeaker"));
-  make(TEXTURES.iconMute, 34, 34, (g) => icon(g, "iconMute"));
-  make(TEXTURES.iconTelescope, 34, 34, (g) => icon(g, "iconTelescope"));
-  make(TEXTURES.iconSword, 34, 34, (g) => icon(g, "iconSword"));
-  make(TEXTURES.iconShield, 34, 34, (g) => icon(g, "iconShield"));
   makeGlow(scene);
 }
 

@@ -108,6 +108,37 @@ const EXTRA_SHEETS = {
   "cannon-smoke": { url: "assets/pirate/cannon-smoke.png", frameWidth: 309, frameHeight: 223, frames: 4, fps: 10, repeat: 0 },
 };
 
+// Authored UI (icons, buttons, tile, slot), sliced by tools/slice-grid.mjs and
+// downscaled. Keys match the existing TEXTURES values so call sites are unchanged.
+const UI_PROPS = {
+  "icon-back": { url: "assets/pirate/icon-back.png", width: 64, height: 60 },
+  "icon-speaker": { url: "assets/pirate/icon-speaker.png", width: 64, height: 59 },
+  "icon-mute": { url: "assets/pirate/icon-mute.png", width: 64, height: 59 },
+  "icon-telescope": { url: "assets/pirate/icon-telescope.png", width: 64, height: 44 },
+  "icon-settings": { url: "assets/pirate/icon-settings.png", width: 64, height: 63 },
+  "icon-play": { url: "assets/pirate/icon-play.png", width: 51, height: 64 },
+  "icon-pause": { url: "assets/pirate/icon-pause.png", width: 53, height: 64 },
+  "icon-replay": { url: "assets/pirate/icon-replay.png", width: 55, height: 64 },
+  "icon-home": { url: "assets/pirate/icon-home.png", width: 62, height: 64 },
+  "icon-next": { url: "assets/pirate/icon-next.png", width: 64, height: 60 },
+  "icon-close": { url: "assets/pirate/icon-close.png", width: 61, height: 64 },
+  "icon-check": { url: "assets/pirate/icon-check.png", width: 59, height: 64 },
+  "icon-wrong": { url: "assets/pirate/icon-wrong.png", width: 61, height: 64 },
+  "icon-heart": { url: "assets/pirate/icon-heart.png", width: 64, height: 63 },
+  "icon-star": { url: "assets/pirate/icon-star.png", width: 64, height: 63 },
+  "icon-hint": { url: "assets/pirate/icon-hint.png", width: 45, height: 64 },
+  "icon-sword": { url: "assets/pirate/icon-sword.png", width: 51, height: 64 },
+  "icon-shield": { url: "assets/pirate/icon-shield.png", width: 61, height: 64 },
+  "wood-button": { url: "assets/pirate/wood-button.png", width: 360, height: 151 },
+  "wood-button-press": { url: "assets/pirate/wood-button-press.png", width: 360, height: 152 },
+  "wood-button-disabled": { url: "assets/pirate/wood-button-disabled.png", width: 360, height: 152 },
+  "button-round": { url: "assets/pirate/button-round.png", width: 144, height: 150 },
+  "button-round-press": { url: "assets/pirate/button-round-press.png", width: 145, height: 150 },
+  tile: { url: "assets/pirate/tile.png", width: 96, height: 96 },
+  "tile-selected": { url: "assets/pirate/tile-selected.png", width: 96, height: 96 },
+  slot: { url: "assets/pirate/slot.png", width: 127, height: 128 },
+};
+
 // Single authored item props, sliced by tools/slice-items.mjs.
 const ITEM_PROPS = {
   "item-coins": { url: "assets/pirate/item-coins.png", width: 277, height: 215 },
@@ -184,7 +215,7 @@ const PROPS = {
   cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
 };
 
-manifest.props = { ...ITEM_PROPS, ...SCENE_PROPS };
+manifest.props = { ...ITEM_PROPS, ...SCENE_PROPS, ...UI_PROPS };
 for (const [key, rel] of Object.entries(PROPS)) {
   const img = PNG.sync.read(readFileSync(join(SRC, rel)));
   writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(img));
