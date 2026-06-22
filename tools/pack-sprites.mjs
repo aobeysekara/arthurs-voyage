@@ -56,9 +56,11 @@ const SHIP_SHEETS = {
   "ship-victory": { url: "assets/pirate/ship-victory.png", frameWidth: 137, frameHeight: 168, frames: 4, fps: 6, repeat: -1 },
 };
 
-// Animated sunny-beach background (6-frame surf loop). Lives in assets/ root.
-const BEACH_SHEETS = {
-  "beach-wave": { url: "assets/beach-wave.png", frameWidth: 293, frameHeight: 142, frames: 6, fps: 6, repeat: -1 },
+// Static scene art (single images), in assets/ root: the sunny-beach background
+// and the duel deck strip. Auto-loaded as images by pirate.ts.
+const SCENE_PROPS = {
+  beach: { url: "assets/beach.png", width: 1400, height: 646 },
+  deck: { url: "assets/deck.png", width: 1846, height: 354 },
 };
 
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
@@ -154,7 +156,7 @@ function packStrip(files, outName, recolor) {
   return { w, h, count: frames.length };
 }
 
-const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS, ...BEACH_SHEETS, ...EXTRA_SHEETS } };
+const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS, ...EXTRA_SHEETS } };
 
 for (const [char, cfg] of Object.entries(CHARS)) {
   for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {
@@ -182,7 +184,7 @@ const PROPS = {
   cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
 };
 
-manifest.props = { ...ITEM_PROPS };
+manifest.props = { ...ITEM_PROPS, ...SCENE_PROPS };
 for (const [key, rel] of Object.entries(PROPS)) {
   const img = PNG.sync.read(readFileSync(join(SRC, rel)));
   writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(img));

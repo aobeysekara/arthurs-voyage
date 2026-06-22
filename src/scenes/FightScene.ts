@@ -51,15 +51,17 @@ export class FightScene extends SeaScene {
     this.over = false;
     this.timeLeft = 60;
 
-    const groundY = L.bottom - L.safeH * 0.26;
+    // Ship deck the duel is fought on (only the duel shows it). Anchored to the
+    // bottom over the beach; the fighters stand on its planks.
+    const deckH = (L.w * 354) / 1846;
+    this.add.image(L.cx, L.h, "deck").setOrigin(0.5, 1).setDisplaySize(L.w, deckH).setDepth(-10);
+    const groundY = Math.round(L.h - deckH * 0.32);
     const stageL = L.left + 28 * s;
     const stageR = L.right - 28 * s;
     this.attackRange = 150 * s;
     const cfg = { scale: 2.4 * s, speed: 175 * s, gap: 120 * s, minGap: 90 * s, minX: stageL, maxX: stageR };
 
-    // The pirates duel on the beach's painted sand (no wooden deck).
     this.groundY = groundY;
-    this.addDeckProps(stageL, stageR, groundY, s);
 
     this.p1x = L.cx - L.safeW * 0.22;
     this.p2x = L.cx + L.safeW * 0.22;
@@ -137,22 +139,6 @@ export class FightScene extends SeaScene {
         if (!this.intro && !this.over) this.dropBomb();
       },
     });
-  }
-
-  private addDeckProps(stageL: number, stageR: number, groundY: number, s: number): void {
-    this.deckProps = [];
-    const place = (x: number, y: number, key: string, flip = false): void => {
-      this.deckProps.push(
-        this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(-5).setScale(1.4 * s).setFlipX(flip),
-      );
-    };
-    place(stageL + 34 * s, groundY, "pirate-barrel");
-    place(stageL + 72 * s, groundY, "pirate-bottle");
-    const tableX = stageR - 74 * s;
-    place(tableX - 46 * s, groundY, "pirate-chair");
-    place(tableX + 46 * s, groundY, "pirate-chair", true);
-    place(tableX, groundY, "pirate-table");
-    place(tableX, groundY - 42 * s, "pirate-skull");
   }
 
   // Rock the deck props (they rotate about their base on the planks).

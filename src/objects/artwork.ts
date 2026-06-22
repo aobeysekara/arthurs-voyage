@@ -326,20 +326,16 @@ export function buildTextures(scene: Phaser.Scene): void {
   makeGlow(scene);
 }
 
-function addBg(scene: Phaser.Scene, L: Layout, key: string): Phaser.GameObjects.Sprite {
-  // Static single frame (frame 0): the loop's frames don't align, so animating
-  // makes the scene jitter. Stretched to fill — the scene is horizontal
-  // sky/sea/sand bands, so the sideways stretch is barely visible.
-  const bg = scene.add.sprite(L.cx, L.cy, key, 0).setDepth(-100);
-  bg.setDisplaySize(L.w, L.h);
-  return bg;
+function addBg(scene: Phaser.Scene, L: Layout): Phaser.GameObjects.Image {
+  // Single static beach image, stretched to fill the window.
+  return scene.add.image(L.cx, L.cy, "beach").setDepth(-100).setDisplaySize(L.w, L.h);
 }
 
 // The animated sunny beach is the background for every scene. Ships and sea
 // creatures ride the painted sea line; the scene already contains
 // sky/islands/clouds so we don't spawn them.
 export function buildBackground(scene: Phaser.Scene, L: Layout): void {
-  addBg(scene, L, "beach-wave");
+  addBg(scene, L);
 
   const horizon = Math.round(L.h * 0.46);
   spawnShips(scene, L, horizon);

@@ -176,14 +176,6 @@
       "fps": 6,
       "repeat": -1
     },
-    "beach-wave": {
-      "url": "assets/beach-wave.png",
-      "frameWidth": 293,
-      "frameHeight": 142,
-      "frames": 6,
-      "fps": 6,
-      "repeat": -1
-    },
     "parrot-idle": {
       "url": "assets/pirate/parrot-idle.png",
       "frameWidth": 174,
@@ -431,6 +423,16 @@
       "url": "assets/pirate/item-shell.png",
       "width": 236,
       "height": 235
+    },
+    "beach": {
+      "url": "assets/beach.png",
+      "width": 1400,
+      "height": 646
+    },
+    "deck": {
+      "url": "assets/deck.png",
+      "width": 1846,
+      "height": 354
     },
     "pirate-barrel": {
       "url": "assets/pirate/pirate-barrel.png",
