@@ -2,24 +2,6 @@ import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
 
-// Render a pixel-map (array of equal-length rows) as crisp pixel-art cells.
-function drawPixels(
-  g: Phaser.GameObjects.Graphics,
-  rows: string[],
-  palette: Record<string, number>,
-  cell: number,
-): void {
-  for (let y = 0; y < rows.length; y++) {
-    const row = rows[y];
-    for (let x = 0; x < row.length; x++) {
-      const col = palette[row[x]];
-      if (col === undefined) continue;
-      g.fillStyle(col, 1);
-      g.fillRect(x * cell, y * cell, cell, cell);
-    }
-  }
-}
-
 function drawTile(g: Phaser.GameObjects.Graphics, size: number): void {
   g.fillStyle(PALETTE.woodDark, 1);
   g.fillRoundedRect(0, 0, size, size, 10);
@@ -86,44 +68,6 @@ function drawCoin(g: Phaser.GameObjects.Graphics, size: number): void {
   g.fillCircle(r, r, r - 10);
   g.fillStyle(PALETTE.gold, 1);
   g.fillCircle(r, r, r - 13);
-}
-
-function drawChest(g: Phaser.GameObjects.Graphics, open: boolean): void {
-  const w = 120;
-  // Gold pile (only visible when open).
-  if (open) {
-    g.fillStyle(PALETTE.gold, 1);
-    g.fillCircle(40, 40, 12);
-    g.fillCircle(60, 36, 14);
-    g.fillCircle(82, 42, 11);
-    g.fillStyle(PALETTE.goldDark, 1);
-    g.fillCircle(50, 46, 7);
-    g.fillCircle(72, 46, 7);
-  }
-  // Box base.
-  g.fillStyle(PALETTE.woodDark, 1);
-  g.fillRoundedRect(8, 48, w - 16, 44, 6);
-  g.fillStyle(PALETTE.wood, 1);
-  g.fillRoundedRect(12, 52, w - 24, 36, 4);
-  // Lid.
-  g.fillStyle(PALETTE.woodDark, 1);
-  if (open) {
-    g.fillRoundedRect(8, 6, w - 16, 18, 6);
-  } else {
-    g.fillRoundedRect(8, 30, w - 16, 22, 8);
-    g.fillStyle(PALETTE.wood, 1);
-    g.fillRect(12, 38, w - 24, 12);
-  }
-  // Gold bands and lock.
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillRect(30, 48, 6, 44);
-  g.fillRect(84, 48, 6, 44);
-  if (!open) {
-    g.fillStyle(PALETTE.gold, 1);
-    g.fillRect(54, 44, 12, 14);
-    g.fillStyle(PALETTE.woodDark, 1);
-    g.fillCircle(60, 51, 2);
-  }
 }
 
 function drawPorthole(g: Phaser.GameObjects.Graphics, size: number): void {
@@ -281,60 +225,6 @@ function drawIsland(g: Phaser.GameObjects.Graphics): void {
   g.fillCircle(122, 45, 3);
 }
 
-const PARROT_PAL: Record<string, number> = {
-  O: 0x1a1209, // outline
-  r: 0xb0483a, // body red
-  d: 0x8a3327, // body shadow
-  h: 0xc75f4e, // body highlight
-  u: 0x2e6da4, // wing blue
-  b: 0x1f4f7a, // wing shadow
-  y: 0xe0b23a, // beak gold
-  W: 0xece2cb, // eye white
-  G: 0x4ea24e, // tail green
-  f: 0x8a6c2c, // feet
-};
-// 14 x 16 grid (cell 4 = 56 x 64), facing left. Two frames for a wing flap.
-const PARROT_A = [
-  ".....OOOO.....",
-  "....OhhhrO....",
-  "...OhrrrrrO...",
-  "..OhrrWOrrO...",
-  ".yyOrrWOrrrO..",
-  ".yyOrrrrrruuO.",
-  "..OrrrrrruubO.",
-  "..OrrhrrruubO.",
-  "..OdrrrrruubO.",
-  "...OdrrrrubO..",
-  "...OddrrrbO.GG",
-  "....OddrrO.GG.",
-  "....OdddO.G...",
-  ".....OOO......",
-  "....f.f.......",
-  "...ff.ff......",
-];
-const PARROT_B = [
-  ".....OOOO...bb",
-  "....OhhhrO.bbu",
-  "...OhrrrrrObuu",
-  "..OhrrWOrrOuuu",
-  ".yyOrrWOrruuO.",
-  ".yyOrrrrruuO..",
-  "..OrrrrrruO...",
-  "..OrrhrrrrO...",
-  "..OdrrrrrO.GG.",
-  "...OdrrrrO.GG.",
-  "...OddrrrO.G..",
-  "....OddrrO....",
-  "....OdddO.....",
-  ".....OOO......",
-  "....f.f.......",
-  "...ff.ff......",
-];
-
-function drawParrot(g: Phaser.GameObjects.Graphics, rows: string[]): void {
-  drawPixels(g, rows, PARROT_PAL, 4);
-}
-
 function drawFish(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0x5f7a78, 1);
   g.fillTriangle(2, 13, 14, 4, 14, 22); // tail
@@ -418,13 +308,9 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.woodButton, 88, 88, (g) => drawWoodButton(g, 88));
   make(TEXTURES.star, 64, 64, (g) => drawStar(g, 64));
   make(TEXTURES.coin, 44, 44, (g) => drawCoin(g, 44));
-  make(TEXTURES.chest, 120, 100, (g) => drawChest(g, false));
-  make(TEXTURES.chestOpen, 120, 100, (g) => drawChest(g, true));
   make(TEXTURES.cloud, 144, 66, drawCloud);
   make(TEXTURES.gull, 30, 16, drawGull);
   make(TEXTURES.island, 170, 110, drawIsland);
-  make(TEXTURES.parrot, 56, 64, (g) => drawParrot(g, PARROT_A));
-  make(TEXTURES.parrotFlap, 56, 64, (g) => drawParrot(g, PARROT_B));
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);

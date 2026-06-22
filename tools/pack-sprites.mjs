@@ -86,10 +86,42 @@ const CHARS = {
 const OBJECTS = {
   "bomb-on": ["7-Objects/1-BOMB/2-Bomb On", 14, -1],
   "bomb-explode": ["7-Objects/1-BOMB/3-Explotion", 18, 0],
-  "cannon-idle": ["7-Objects/16-Enemy-Cannon/1-Idle", 6, -1],
-  "cannon-attack": ["7-Objects/16-Enemy-Cannon/2-Attack", 18, 0],
   heart: ["7-Objects/17-Heart/1-Idle", 12, -1],
   candle: ["7-Objects/6-Candle", 10, -1],
+};
+
+// Authored parrot / chest / cannon, sliced by tools/slice-monster.mjs (native
+// res). Pre-built so a repack from the Pirate Bomb pack can't clobber them.
+const EXTRA_SHEETS = {
+  "parrot-idle": { url: "assets/pirate/parrot-idle.png", frameWidth: 174, frameHeight: 228, frames: 4, fps: 6, repeat: -1 },
+  "parrot-fly": { url: "assets/pirate/parrot-fly.png", frameWidth: 274, frameHeight: 220, frames: 5, fps: 12, repeat: -1 },
+  "parrot-talk": { url: "assets/pirate/parrot-talk.png", frameWidth: 236, frameHeight: 208, frames: 4, fps: 8, repeat: 0 },
+  "parrot-squawk": { url: "assets/pirate/parrot-squawk.png", frameWidth: 243, frameHeight: 245, frames: 3, fps: 10, repeat: 0 },
+  "chest-closed": { url: "assets/pirate/chest-closed.png", frameWidth: 206, frameHeight: 173, frames: 4, fps: 6, repeat: -1 },
+  "chest-opening": { url: "assets/pirate/chest-opening.png", frameWidth: 214, frameHeight: 204, frames: 5, fps: 12, repeat: 0 },
+  "chest-open": { url: "assets/pirate/chest-open.png", frameWidth: 217, frameHeight: 203, frames: 4, fps: 6, repeat: -1 },
+  "chest-closing": { url: "assets/pirate/chest-closing.png", frameWidth: 216, frameHeight: 206, frames: 4, fps: 12, repeat: 0 },
+  "cannon-idle": { url: "assets/pirate/cannon-idle.png", frameWidth: 272, frameHeight: 201, frames: 4, fps: 6, repeat: -1 },
+  "cannon-fire": { url: "assets/pirate/cannon-fire.png", frameWidth: 271, frameHeight: 207, frames: 5, fps: 16, repeat: 0 },
+  "cannon-smoke": { url: "assets/pirate/cannon-smoke.png", frameWidth: 309, frameHeight: 223, frames: 4, fps: 10, repeat: 0 },
+};
+
+// Single authored item props, sliced by tools/slice-items.mjs.
+const ITEM_PROPS = {
+  "item-coins": { url: "assets/pirate/item-coins.png", width: 277, height: 215 },
+  "item-gem": { url: "assets/pirate/item-gem.png", width: 210, height: 189 },
+  "item-key": { url: "assets/pirate/item-key.png", width: 186, height: 276 },
+  "item-map": { url: "assets/pirate/item-map.png", width: 266, height: 252 },
+  "item-compass": { url: "assets/pirate/item-compass.png", width: 212, height: 263 },
+  "item-rope": { url: "assets/pirate/item-rope.png", width: 246, height: 220 },
+  "item-barrel": { url: "assets/pirate/item-barrel.png", width: 205, height: 260 },
+  "item-lantern": { url: "assets/pirate/item-lantern.png", width: 173, height: 286 },
+  "item-anchor": { url: "assets/pirate/item-anchor.png", width: 216, height: 268 },
+  "item-wheel": { url: "assets/pirate/item-wheel.png", width: 275, height: 274 },
+  "item-spyglass": { url: "assets/pirate/item-spyglass.png", width: 256, height: 243 },
+  "item-bottle": { url: "assets/pirate/item-bottle.png", width: 153, height: 270 },
+  "item-flag": { url: "assets/pirate/item-flag.png", width: 312, height: 262 },
+  "item-shell": { url: "assets/pirate/item-shell.png", width: 236, height: 235 },
 };
 
 // single 64x64 tiles cropped from a tileset atlas: [file, col, row, size]
@@ -122,7 +154,7 @@ function packStrip(files, outName, recolor) {
   return { w, h, count: frames.length };
 }
 
-const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS, ...BEACH_SHEETS } };
+const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS, ...BEACH_SHEETS, ...EXTRA_SHEETS } };
 
 for (const [char, cfg] of Object.entries(CHARS)) {
   for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {
@@ -150,7 +182,7 @@ const PROPS = {
   cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
 };
 
-manifest.props = {};
+manifest.props = { ...ITEM_PROPS };
 for (const [key, rel] of Object.entries(PROPS)) {
   const img = PNG.sync.read(readFileSync(join(SRC, rel)));
   writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(img));

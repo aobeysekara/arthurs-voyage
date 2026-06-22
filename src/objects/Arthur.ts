@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import { TEXTURES } from "../config";
 
 // Arthur is an AI-sliced, pixel-stylised captain sprite (eye patch, cutlass and
 // spyglass drawn into the frames). Idle frames are ~95px tall; scale up to hero size.
@@ -7,7 +6,7 @@ const HEIGHT_SCALE = 1.45;
 
 export class Arthur extends Phaser.GameObjects.Sprite {
   private bob: Phaser.Tweens.Tween;
-  private parrot: Phaser.GameObjects.Image;
+  private parrot: Phaser.GameObjects.Sprite;
 
   constructor(scene: Phaser.Scene, x: number, y: number, scale = 1) {
     super(scene, x, y, "captain-idle");
@@ -21,15 +20,20 @@ export class Arthur extends Phaser.GameObjects.Sprite {
       .ellipse(x, y + this.displayHeight * 0.42, this.displayWidth * 0.42, 12 * scale, 0x000000, 0.22)
       .setDepth(this.depth - 1);
 
-    // Parrot perched on his (screen-left) shoulder, riding his breathing bob.
-    const px = x - 0.16 * this.displayWidth;
-    const py = y - 0.34 * this.displayHeight;
-    this.parrot = scene.add.image(px, py, TEXTURES.parrot).setScale(sc * 0.8).setDepth(this.depth + 1);
+    // Authored macaw perched on his (screen-left) shoulder, riding his bob.
+    const px = x - 0.24 * this.displayWidth;
+    const py = y - 0.3 * this.displayHeight;
+    this.parrot = scene.add.sprite(px, py, "parrot-idle").setScale(sc * 0.17).setFlipX(true).setDepth(this.depth + 1).play("parrot-idle");
+
+    // Occasional chatter while perched.
     scene.time.addEvent({
-      delay: 320,
+      delay: 5000,
       loop: true,
-      callback: () =>
-        this.parrot.setTexture(this.parrot.texture.key === TEXTURES.parrot ? TEXTURES.parrotFlap : TEXTURES.parrot),
+      callback: () => {
+        if (this.parrot.anims.getName() !== "parrot-idle") return;
+        this.parrot.play(Math.random() < 0.5 ? "parrot-talk" : "parrot-squawk");
+        this.parrot.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.parrot.play("parrot-idle"));
+      },
     });
 
     this.bob = scene.tweens.add({
@@ -56,8 +60,10 @@ export class Arthur extends Phaser.GameObjects.Sprite {
   cheer(): void {
     this.bob.pause();
     this.play("captain-attack");
+    this.parrot.play("parrot-fly");
     this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       this.play("captain-idle");
+      this.parrot.play("parrot-idle");
       this.bob.resume();
     });
     this.scene.tweens.add({

@@ -4,7 +4,7 @@ import { buildTextures } from "./objects/artwork";
 import { loadPirate, registerPirateAnims } from "./sprites/pirate";
 
 const W = 1280;
-const H = 1000;
+const H = 1200;
 
 class PreviewScene extends Phaser.Scene {
   preload(): void {
@@ -35,9 +35,6 @@ class PreviewScene extends Phaser.Scene {
     // Remaining code-drawn art in a grid on the right.
     const keys: string[] = [
       TEXTURES.shark,
-      TEXTURES.parrot,
-      TEXTURES.chest,
-      TEXTURES.chestOpen,
       TEXTURES.fish,
       TEXTURES.barrel,
       TEXTURES.flag,
@@ -63,7 +60,8 @@ class PreviewScene extends Phaser.Scene {
     // Imported sprites, playing their animations, each fit to a ~120px box.
     const animKeys = [
       "captain-idle", "captain-run", "captain-attack", "captain-telescope", "bald-idle",
-      "whale-idle", "kraken-idle", "kraken-attack", "shark-idle", "shark-attack", "ship-sailing",
+      "whale-idle", "kraken-idle", "shark-idle", "ship-sailing",
+      "parrot-idle", "parrot-fly", "chest-closed", "chest-open", "cannon-idle", "cannon-fire",
     ];
     animKeys.forEach((key, i) => {
       const ax = 95 + (i % 5) * 150;

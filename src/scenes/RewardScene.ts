@@ -31,9 +31,10 @@ export class RewardScene extends SeaScene {
 
     const chestX = L.cx - L.safeW * 0.16;
     const chestY = L.cy - L.safeH * 0.04;
-    const chest = this.add.image(chestX, chestY, TEXTURES.chest).setScale(1.6 * s);
+    const chest = this.add.sprite(chestX, chestY, "chest-closed").setScale(0.9 * s).play("chest-closed");
     this.time.delayedCall(500, () => {
-      chest.setTexture(TEXTURES.chestOpen);
+      chest.play("chest-opening");
+      chest.once("animationcomplete", () => chest.play("chest-open"));
       coinBurst(this, chestX, chestY - 20 * s, 18);
     });
 
