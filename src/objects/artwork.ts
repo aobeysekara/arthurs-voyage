@@ -213,46 +213,84 @@ function drawChest(g: Phaser.GameObjects.Graphics, open: boolean): void {
   }
 }
 
+// A blocky pixel-art galleon, drawn on a grid (native 192x150).
 function drawShip(g: Phaser.GameObjects.Graphics): void {
-  // Hull.
-  g.fillStyle(PALETTE.woodDark, 1);
-  g.fillPoints(toPointArray([18, 96, 162, 96, 146, 132, 34, 132]), true);
-  g.fillStyle(PALETTE.wood, 1);
-  g.fillPoints(toPointArray([22, 100, 158, 100, 144, 126, 36, 126]), true);
-  g.fillStyle(PALETTE.woodLight, 1);
-  g.fillRect(18, 92, 144, 6);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillRect(24, 104, 132, 5);
-  for (const x of [55, 90, 125]) {
-    g.fillStyle(PALETTE.gold, 1);
-    g.fillCircle(x, 116, 4);
-    g.fillStyle(PALETTE.woodDark, 1);
-    g.fillCircle(x, 116, 2);
-  }
-  // Masts.
-  g.fillStyle(PALETTE.woodDark, 1);
-  g.fillRect(86, 16, 6, 80);
-  g.fillRect(128, 30, 5, 66);
-  // Sails.
-  g.fillStyle(PALETTE.cream, 1);
-  g.fillPoints(toPointArray([92, 22, 150, 30, 150, 56, 92, 52]), true);
-  g.fillPoints(toPointArray([92, 58, 150, 64, 150, 90, 92, 86]), true);
-  g.fillPoints(toPointArray([133, 36, 170, 42, 170, 64, 133, 60]), true);
-  g.fillStyle(PALETTE.parchment, 1);
-  g.fillRect(92, 53, 58, 3);
+  const px = (x: number, y: number, w: number, h: number, c: number): void => {
+    g.fillStyle(c, 1);
+    g.fillRect(x, y, w, h);
+  };
+  const sail = 0xe0d2aa;
+  const sailSh = 0xc9b78a;
+  const stripe = PALETTE.red;
+  const mast = 0x3a2716;
+
+  // Rigging lines.
+  px(95, 18, 2, 86, 0x2a1d10);
+  px(133, 30, 2, 74, 0x2a1d10);
+
+  // Sails (behind masts).
+  px(56, 38, 76, 56, sail); // main sail
+  px(122, 86, 10, 8, sailSh);
+  px(56, 50, 76, 8, stripe);
+  px(56, 72, 76, 8, stripe);
+  px(124, 38, 4, 56, sailSh); // billow shade
+  px(74, 18, 44, 16, sail); // topsail
+  px(74, 26, 44, 5, stripe);
+  px(132, 50, 38, 40, sail); // fore sail
+  px(132, 62, 38, 7, stripe);
+  px(166, 50, 4, 40, sailSh);
+
   // Jolly Roger on the main sail.
-  g.fillStyle(PALETTE.black, 1);
-  g.fillCircle(120, 39, 7);
-  g.fillRect(114, 45, 12, 4);
-  g.fillStyle(PALETTE.cream, 1);
-  g.fillCircle(117, 38, 1.6);
-  g.fillCircle(123, 38, 1.6);
+  px(86, 56, 16, 16, PALETTE.white);
+  px(88, 72, 12, 4, PALETTE.white);
+  px(90, 61, 4, 4, PALETTE.black);
+  px(96, 61, 4, 4, PALETTE.black);
+
+  // Masts + crow's nest.
+  px(92, 16, 6, 88, mast);
+  px(130, 30, 5, 74, mast);
+  px(84, 14, 22, 8, PALETTE.wood);
+  px(84, 12, 22, 3, PALETTE.gold);
+
   // Flag.
-  g.fillStyle(PALETTE.black, 1);
-  g.fillRect(92, 8, 24, 12);
-  g.fillStyle(PALETTE.white, 1);
-  g.fillCircle(102, 13, 3);
-  g.fillRect(99, 16, 6, 2);
+  px(98, 4, 30, 13, PALETTE.black);
+  px(108, 7, 7, 7, PALETTE.white);
+  px(106, 14, 11, 3, PALETTE.white);
+
+  // Hull (stepped pixel trapezoid).
+  px(20, 96, 152, 6, PALETTE.woodLight); // deck rail
+  px(24, 102, 144, 5, PALETTE.gold); // gold trim
+  px(20, 107, 152, 12, PALETTE.wood);
+  px(32, 119, 128, 11, PALETTE.wood);
+  px(48, 130, 96, 10, PALETTE.woodDark);
+  px(64, 140, 64, 7, PALETTE.woodDark);
+  // Portholes.
+  for (const x of [54, 82, 110, 138]) {
+    px(x, 110, 10, 10, PALETTE.gold);
+    px(x + 3, 113, 4, 4, PALETTE.black);
+  }
+  // Bowsprit.
+  px(168, 98, 22, 5, PALETTE.woodDark);
+  // Foam at the waterline.
+  for (let x = 40; x < 160; x += 18) px(x, 146, 9, 4, 0xece2cb);
+}
+
+export function emojiTexture(scene: Phaser.Scene, emoji: string): string {
+  const key = `emoji:${emoji}`;
+  if (scene.textures.exists(key)) return key;
+  const size = 46;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `${Math.floor(size * 0.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.fillText(emoji, size / 2, size / 2 + size * 0.04);
+  }
+  scene.textures.addCanvas(key, canvas);
+  return key;
 }
 
 function drawCloud(g: Phaser.GameObjects.Graphics): void {
@@ -655,8 +693,8 @@ function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.2, scale: 0.46 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.42, scale: 0.36 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.18, scale: 0.58 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.4, scale: 0.44 * s, duration: 56000, delay: 7000, rightward: false },
   ];
   for (const ship of ships) {
     const fromX = ship.rightward ? -180 : w + 180;

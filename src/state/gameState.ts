@@ -5,6 +5,7 @@ const STORAGE_KEY = "arthurs-voyage-progress";
 
 interface Progress {
   stars: Record<string, number>;
+  treasure?: number;
 }
 
 export interface GameState {
@@ -49,4 +50,18 @@ export function recordStars(
   const key = progressKey(language, difficulty);
   progress.stars[key] = Math.max(progress.stars[key] ?? 0, stars);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+export function getTreasure(): number {
+  return loadProgress().treasure ?? 0;
+}
+
+export function addTreasure(amount: number): number {
+  const progress = loadProgress();
+  const total = (progress.treasure ?? 0) + amount;
+  progress.treasure = total;
+  if (typeof localStorage !== "undefined") {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  }
+  return total;
 }

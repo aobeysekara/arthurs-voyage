@@ -34,7 +34,7 @@ export const COLOURS_CSS = {
   highlight: "#7a9a52",
 } as const;
 
-export const WORDS_PER_LEVEL = 5;
+export const WORDS_PER_LEVEL = 8;
 export const MAX_HINTS_PER_LEVEL = 3;
 
 export const TEXTURES = {

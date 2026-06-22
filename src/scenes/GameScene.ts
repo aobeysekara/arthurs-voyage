@@ -5,18 +5,19 @@ import type { WordItem } from "../data/words";
 import { LEVELS, wordFor } from "../data/words";
 import { distractorLetters, lettersFor, selectWords } from "../core/words";
 import { shuffle } from "../core/shuffle";
-import { addParrot, coinBurst } from "../objects/artwork";
+import { addParrot, coinBurst, emojiTexture } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
 import { SeaScene } from "./SeaScene";
-import { gameState, recordStars } from "../state/gameState";
+import { addTreasure, gameState, getTreasure, recordStars } from "../state/gameState";
 import { speak, speakCheer, speakTryAgain } from "../audio/speech";
 import { setMusicMuted } from "../audio/music";
 import { success } from "../native/feedback";
-import { iconButton, pixelText, signboard } from "../ui/widgets";
+import { iconButton, panel, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
+const COIN_REWARD: Record<string, number> = { easy: 1, medium: 2, hard: 3 };
 
 export class GameScene extends SeaScene {
   private words: WordItem[] = [];
@@ -30,10 +31,10 @@ export class GameScene extends SeaScene {
   private roundLayer!: Phaser.GameObjects.Layer;
 
   private arthur!: Arthur;
-  private picture!: Phaser.GameObjects.Text;
+  private picture!: Phaser.GameObjects.Image;
   private banner!: Phaser.GameObjects.Text;
   private progressDots: Phaser.GameObjects.Image[] = [];
-  private scoreText!: Phaser.GameObjects.Text;
+  private treasureText!: Phaser.GameObjects.Text;
   private hintButton!: Phaser.GameObjects.Container;
   private muteButton!: Phaser.GameObjects.Container;
 
@@ -42,6 +43,7 @@ export class GameScene extends SeaScene {
   private stageW = 0;
   private slotY = 0;
   private trayY = 0;
+  private pictureSize = 0;
   private scoreX = 0;
   private scoreY = 0;
 
@@ -69,25 +71,38 @@ export class GameScene extends SeaScene {
     this.slotY = L.top + L.safeH * 0.56;
     this.trayY = L.bottom - L.safeH * 0.13;
 
-    // HUD: title (centre), back (left), score (right).
+    // HUD: title (centre), back (left), treasure (right).
     signboard(this, L.cx, L.top + 30 * s, 240 * s, 56 * s);
     pixelText(this, L.cx, L.top + 28 * s, LEVELS[gameState.difficulty].title, 22 * s, "#c8a24a");
-    this.scoreX = L.right - 54 * s;
+    this.scoreX = L.right - 36 * s;
     this.scoreY = L.top + 34 * s;
-    this.add.image(L.right - 100 * s, this.scoreY, TEXTURES.star).setDisplaySize(36 * s, 36 * s);
-    this.scoreText = pixelText(this, this.scoreX, this.scoreY, "0", 28 * s, "#c8a24a");
+    this.add.image(this.scoreX, this.scoreY, TEXTURES.coin).setDisplaySize(38 * s, 38 * s);
+    this.treasureText = pixelText(this, this.scoreX - 28 * s, this.scoreY, `${getTreasure()}`, 24 * s, "#c8a24a");
+    this.treasureText.setOrigin(1, 0.5);
 
-    const dotGap = 26 * s;
+    const dotGap = 24 * s;
     for (let i = 0; i < WORDS_PER_LEVEL; i++) {
       const dot = this.add
-        .image(L.cx - (dotGap * (WORDS_PER_LEVEL - 1)) / 2 + i * dotGap, L.top + 66 * s, TEXTURES.coin)
-        .setDisplaySize(18 * s, 18 * s)
+        .image(L.cx - (dotGap * (WORDS_PER_LEVEL - 1)) / 2 + i * dotGap, L.top + 66 * s, TEXTURES.star)
+        .setDisplaySize(16 * s, 16 * s)
         .setAlpha(0.25);
       this.progressDots.push(dot);
     }
 
-    const pictureSize = Math.min(96 * s, L.safeH * 0.2);
-    this.picture = pixelText(this, this.stageCx, L.top + L.safeH * 0.26, "", pictureSize);
+    this.pictureSize = Math.min(110 * s, L.safeH * 0.22);
+    const py = L.top + L.safeH * 0.26;
+    panel(this, this.stageCx, py, this.pictureSize * 1.4, this.pictureSize * 1.4, 16);
+    this.picture = this.add
+      .image(this.stageCx, py, emojiTexture(this, this.words[0].emoji))
+      .setDisplaySize(this.pictureSize, this.pictureSize);
+    this.tweens.add({
+      targets: this.picture,
+      y: py - 6 * s,
+      duration: 1300,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
     this.banner = pixelText(
       this,
       this.stageCx,
@@ -101,7 +116,7 @@ export class GameScene extends SeaScene {
     addParrot(this, L.left + L.safeW * 0.12, L.bottom - L.safeH * 0.3, 1.05 * s);
 
     iconButton(this, L.left + 40 * s, L.top + 34 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
-    iconButton(this, this.stageCx + pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, "🔊", () => this.speakWord(), 58 * s);
+    iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, "🔊", () => this.speakWord(), 58 * s);
     this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, "🔭", () => this.useHint(), 76 * s);
     this.muteButton = iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
 
@@ -133,7 +148,10 @@ export class GameScene extends SeaScene {
 
     const item = this.words[this.index];
     const letters = lettersFor(item, gameState.language);
-    this.picture.setText(item.emoji);
+    this.picture.setTexture(emojiTexture(this, item.emoji)).setDisplaySize(this.pictureSize, this.pictureSize);
+    const target = this.picture.scaleX;
+    this.picture.setScale(target * 0.5);
+    this.tweens.add({ targets: this.picture, scaleX: target, scaleY: target, duration: 320, ease: "Back.easeOut" });
     this.banner.setText(UI_STRINGS.spellTheWord);
     this.banner.setColor("#e0d2aa");
 
@@ -202,6 +220,7 @@ export class GameScene extends SeaScene {
   }
 
   private maybeEvaluate(): void {
+    if (this.locked) return;
     if (!this.slots.every((s) => s.filled)) return;
     const correct = this.slots.every((s) => s.tile!.letter === s.expected);
     if (correct) {
@@ -217,10 +236,10 @@ export class GameScene extends SeaScene {
     this.banner.setColor("#7a9a52");
     this.arthur.cheer();
     this.stars += 1;
-    this.scoreText.setText(`${this.stars}`);
     this.progressDots[this.index]?.setAlpha(1);
     coinBurst(this, this.stageCx, this.slotY);
-    this.flyCoin();
+    const reward = COIN_REWARD[gameState.difficulty] ?? 1;
+    this.flyCoins(reward, addTreasure(reward));
     success();
     if (!gameState.muted) speakCheer();
     this.time.delayedCall(1400, () => this.nextRound());
@@ -250,17 +269,25 @@ export class GameScene extends SeaScene {
     });
   }
 
-  private flyCoin(): void {
-    const coin = this.add.image(this.stageCx, this.slotY, TEXTURES.coin).setDisplaySize(40, 40);
-    this.tweens.add({
-      targets: coin,
-      x: this.scoreX,
-      y: this.scoreY,
-      scale: 0.5,
-      duration: 600,
-      ease: "Cubic.easeIn",
-      onComplete: () => coin.destroy(),
-    });
+  private flyCoins(count: number, total: number): void {
+    const startShown = total - count;
+    for (let i = 0; i < count; i++) {
+      const coin = this.add.image(this.stageCx, this.slotY, TEXTURES.coin).setDisplaySize(42, 42).setDepth(60);
+      this.tweens.add({
+        targets: coin,
+        x: this.scoreX,
+        y: this.scoreY,
+        scale: 0.5,
+        delay: i * 130,
+        duration: 520,
+        ease: "Cubic.easeIn",
+        onComplete: () => {
+          coin.destroy();
+          this.treasureText.setText(`${startShown + i + 1}`);
+          this.tweens.add({ targets: this.treasureText, scale: { from: 1.4, to: 1 }, duration: 200 });
+        },
+      });
+    }
   }
 
   private useHint(): void {
