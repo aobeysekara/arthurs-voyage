@@ -2,109 +2,68 @@ import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
 
-const ART = {
-  hatBlack: 0x1a1208,
-  gold: 0xffd23f,
-  goldDark: 0xc79100,
-  skin: 0xf0b27a,
-  skinShadow: 0xcd8f5a,
-  patch: 0x0e0a04,
-  white: 0xffffff,
-  coatRed: 0xd7263d,
-  coatDark: 0xa51d2d,
-  navy: 0x27496d,
-  boot: 0x3a2a17,
-  blade: 0xc9d1d3,
-  bladeEdge: 0x8a9396,
-  brass: 0xcd9b3b,
-  brassDark: 0x8a6a22,
-};
-
 export const ARTHUR_W = 112;
 export const ARTHUR_H = 154;
 
+// Render a pixel-map (array of equal-length rows) as crisp pixel-art cells.
+function drawPixels(
+  g: Phaser.GameObjects.Graphics,
+  rows: string[],
+  palette: Record<string, number>,
+  cell: number,
+): void {
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      const col = palette[row[x]];
+      if (col === undefined) continue;
+      g.fillStyle(col, 1);
+      g.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+}
+
+const ARTHUR_PAL: Record<string, number> = {
+  O: 0x20180f, // outline / eyes
+  H: 0x2a1d10, // hat
+  G: 0xc8a24a, // gold
+  W: 0xece2cb, // skull white
+  S: 0xe7b483, // skin
+  D: 0xcf9a6a, // skin shadow
+  R: 0xb0483a, // coat
+  B: 0x3a2716, // belt / boots
+  N: 0x33405a, // trousers
+  L: 0xc9d1d3, // sword blade
+};
+
+// 16 x 22 grid (cell 7 = 112 x 154).
+const ARTHUR_ROWS = [
+  "....HHHHHHHH....",
+  "...HHHHHHHHHH...",
+  "...HHHWWWWHHH...",
+  "...HHWWOOWWHH...",
+  "..GGGGGGGGGGGG..",
+  "....SSSSSSSS....",
+  "...SSSSSSSSSS...",
+  "...SSOOSSSOSS...",
+  "...SSSSSSSSSS...",
+  "....SDDDDDDS....",
+  "...RRRRRRRRRR...",
+  "..RRRRRGGRRRRR..",
+  "..RRRRRRRRRRRR..",
+  "..SRRRRRRRRRRS..",
+  "..RRRRRRRRRRRRG.",
+  "..BBBBBBBBBBBBL.",
+  "...RRRRRRRRRR.L.",
+  "....NNNNNNNN.L..",
+  "....NNN.NNN.....",
+  "....NNN.NNN.....",
+  "...BBBB.BBBB....",
+  "...BBBB.BBBB....",
+];
+
 function drawArthur(g: Phaser.GameObjects.Graphics): void {
-  // Sword on right hip (drawn first, behind the coat arm).
-  g.fillStyle(ART.bladeEdge, 1);
-  g.fillTriangle(82, 108, 92, 108, 87, 146);
-  g.fillStyle(ART.blade, 1);
-  g.fillTriangle(83, 108, 90, 108, 86, 142);
-  g.fillStyle(ART.gold, 1);
-  g.fillRect(80, 100, 14, 7);
-  g.fillRect(85, 96, 4, 12);
-
-  // Legs and boots.
-  g.fillStyle(ART.navy, 1);
-  g.fillRect(40, 120, 13, 22);
-  g.fillRect(59, 120, 13, 22);
-  g.fillStyle(ART.boot, 1);
-  g.fillRect(36, 140, 19, 12);
-  g.fillRect(57, 140, 19, 12);
-
-  // Coat body.
-  g.fillStyle(ART.coatRed, 1);
-  g.fillRoundedRect(33, 74, 46, 50, 8);
-  g.fillStyle(ART.coatDark, 1);
-  g.fillTriangle(56, 78, 40, 78, 56, 110);
-  g.fillTriangle(56, 78, 72, 78, 56, 110);
-  // Belt and buckle.
-  g.fillStyle(ART.boot, 1);
-  g.fillRect(33, 112, 46, 9);
-  g.fillStyle(ART.gold, 1);
-  g.fillRect(51, 112, 10, 9);
-  // Gold buttons.
-  g.fillStyle(ART.gold, 1);
-  g.fillCircle(56, 86, 3);
-  g.fillCircle(56, 98, 3);
-
-  // Right arm (down, by the sword).
-  g.fillStyle(ART.coatRed, 1);
-  g.fillRoundedRect(72, 80, 13, 28, 5);
-  // Left arm raised, holding the telescope.
-  g.fillRoundedRect(24, 64, 18, 12, 5);
-
-  // Head.
-  g.fillStyle(ART.skin, 1);
-  g.fillRoundedRect(36, 38, 40, 40, 12);
-  g.fillStyle(ART.skinShadow, 1);
-  g.fillRect(36, 70, 40, 6);
-
-  // Eyes: good eye + patch.
-  g.fillStyle(ART.white, 1);
-  g.fillCircle(47, 56, 5);
-  g.fillStyle(ART.patch, 1);
-  g.fillCircle(47, 56, 2);
-  g.fillRoundedRect(60, 50, 14, 13, 4); // eye patch
-  // Patch strap across the brow.
-  g.fillStyle(ART.patch, 1);
-  g.fillRect(36, 46, 40, 4);
-  // Smile.
-  g.fillStyle(ART.coatDark, 1);
-  g.fillRect(48, 68, 16, 3);
-
-  // Telescope held to the good eye.
-  g.fillStyle(ART.brass, 1);
-  g.fillRect(14, 52, 26, 10);
-  g.fillStyle(ART.brassDark, 1);
-  g.fillRect(12, 49, 6, 16);
-  g.fillRect(34, 51, 4, 12);
-  // Hand on the telescope.
-  g.fillStyle(ART.skin, 1);
-  g.fillCircle(40, 58, 5);
-
-  // Tricorne hat.
-  g.fillStyle(ART.hatBlack, 1);
-  g.fillEllipse(56, 40, 88, 18);
-  g.fillTriangle(28, 42, 84, 42, 56, 6);
-  g.fillStyle(ART.gold, 1);
-  g.fillRect(24, 36, 64, 4);
-  // Skull emblem on the hat.
-  g.fillStyle(ART.white, 1);
-  g.fillCircle(56, 24, 6);
-  g.fillRect(52, 30, 8, 3);
-  g.fillStyle(ART.hatBlack, 1);
-  g.fillCircle(54, 23, 1.4);
-  g.fillCircle(58, 23, 1.4);
+  drawPixels(g, ARTHUR_ROWS, ARTHUR_PAL, 7);
 }
 
 function drawTile(g: Phaser.GameObjects.Graphics, size: number): void {
@@ -430,24 +389,34 @@ function drawIsland(g: Phaser.GameObjects.Graphics): void {
   g.fillCircle(122, 45, 3);
 }
 
+const PARROT_PAL: Record<string, number> = {
+  r: 0xb0483a, // body red
+  u: 0x2e6da4, // wing blue
+  y: 0xc8a24a, // beak gold
+  O: 0x20180f, // eye
+  W: 0xece2cb, // eye white
+  G: 0x8a6c2c, // feet
+};
+// 12 x 14 grid (cell 4 = 48 x 56), facing left.
+const PARROT_ROWS = [
+  "....rrrr....",
+  "...rrrrrr...",
+  "..yyrWOrrr..",
+  "...rrrrrrr..",
+  "...ruuurrr..",
+  "..rruuuurr..",
+  "..rruuuurr..",
+  "..rrruurrr..",
+  "...rrrrrr...",
+  "...rrrrr....",
+  "....uuu.....",
+  "....uuu.....",
+  "...G...G....",
+  "...G...G....",
+];
+
 function drawParrot(g: Phaser.GameObjects.Graphics): void {
-  g.fillStyle(0x2e8bff, 1);
-  g.fillPoints(toPointArray([18, 34, 30, 32, 26, 52]), true); // tail
-  g.fillStyle(PALETTE.red, 1);
-  g.fillEllipse(21, 28, 26, 32); // body
-  g.fillStyle(0x2e8bff, 1);
-  g.fillEllipse(26, 30, 14, 22); // wing
-  g.fillStyle(PALETTE.red, 1);
-  g.fillCircle(16, 14, 11); // head
-  g.fillStyle(PALETTE.white, 1);
-  g.fillCircle(13, 12, 4); // eye patch
-  g.fillStyle(PALETTE.black, 1);
-  g.fillCircle(13, 12, 2); // eye
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillPoints(toPointArray([7, 11, 7, 20, 0, 15]), true); // beak
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillRect(15, 44, 3, 8);
-  g.fillRect(24, 44, 3, 8);
+  drawPixels(g, PARROT_ROWS, PARROT_PAL, 4);
 }
 
 function drawFish(g: Phaser.GameObjects.Graphics): void {
@@ -490,47 +459,44 @@ function drawFlag(g: Phaser.GameObjects.Graphics): void {
   g.lineBetween(35, 25, 15, 33);
 }
 
+// 15 x 22 grid (cell 7 = 105 x 154), facing right, sword raised.
+const FIGHTER_ROWS = [
+  ".........L.....",
+  ".........L.....",
+  ".........L.....",
+  ".........L.....",
+  "...VVVVV.G.....",
+  "..VVVVVVVSS....",
+  "..VSSSSSSS.....",
+  "..SSOOSSSO.....",
+  "..SSSSSSSS.....",
+  "...DDDDDD......",
+  "..RRRRRRRR.....",
+  "..RRGRRGRR.....",
+  "..RRRRRRRR.....",
+  "..SRRRRRRS.....",
+  "..GGGGGGGG.....",
+  "..RRRRRRRR.....",
+  "...RRRRRR......",
+  "...NNNNNN......",
+  "...NN.NN.......",
+  "...NN.NN.......",
+  "..BBB.BBB......",
+  "..BBB.BBB......",
+];
+
 function drawFighter(g: Phaser.GameObjects.Graphics, coat: number, bandana: number): void {
-  const skin = 0xe7b483;
-  const trousers = 0x33405a;
-  // Legs (lunge) and boots.
-  g.fillStyle(trousers, 1);
-  g.fillRect(38, 98, 13, 26);
-  g.fillRect(58, 102, 13, 22);
-  g.fillStyle(PALETTE.woodDark, 1);
-  g.fillRect(34, 122, 19, 9);
-  g.fillRect(56, 120, 21, 9);
-  // Coat.
-  g.fillStyle(coat, 1);
-  g.fillRoundedRect(34, 62, 40, 42, 9);
-  g.fillStyle(PALETTE.goldDark, 0.9);
-  g.fillPoints(toPointArray([37, 62, 45, 62, 70, 100, 62, 100]), true); // sash
-  g.fillStyle(PALETTE.black, 1);
-  g.fillRect(34, 93, 40, 7);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillRect(50, 93, 8, 7);
-  // Sword arm (raised toward upper right).
-  g.fillStyle(coat, 1);
-  g.fillPoints(toPointArray([64, 58, 70, 64, 92, 52, 86, 46]), true);
-  g.fillStyle(skin, 1);
-  g.fillCircle(90, 49, 5);
-  // Sword.
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillRect(85, 43, 10, 6);
-  g.fillStyle(0xb8c0c2, 1);
-  g.fillPoints(toPointArray([88, 47, 94, 49, 113, 24, 108, 20]), true);
-  // Head.
-  g.fillStyle(skin, 1);
-  g.fillCircle(54, 47, 13);
-  g.fillStyle(bandana, 1);
-  g.fillRect(41, 36, 27, 9);
-  g.fillPoints(toPointArray([41, 38, 41, 51, 27, 47]), true); // knot
-  g.fillStyle(PALETTE.black, 1);
-  g.fillRect(43, 44, 19, 2); // eyepatch strap
-  g.fillRect(46, 45, 9, 6); // eyepatch
-  g.fillCircle(60, 47, 2); // eye
-  g.fillStyle(0x7a3b2a, 1);
-  g.fillRect(52, 55, 9, 2); // mouth
+  drawPixels(g, FIGHTER_ROWS, {
+    R: coat,
+    V: bandana,
+    S: 0xe7b483,
+    D: 0xcf9a6a,
+    O: 0x20180f,
+    N: 0x33405a,
+    B: 0x3a2716,
+    L: 0xc9d1d3,
+    G: 0xc8a24a,
+  }, 7);
 }
 
 // Tileable foam crest (repeats every 96px) for scrolling water layers.
@@ -583,12 +549,12 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.cloud, 144, 66, drawCloud);
   make(TEXTURES.gull, 30, 16, drawGull);
   make(TEXTURES.island, 170, 110, drawIsland);
-  make(TEXTURES.parrot, 44, 54, drawParrot);
+  make(TEXTURES.parrot, 48, 56, drawParrot);
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);
-  make(TEXTURES.fighterA, 120, 132, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
-  make(TEXTURES.fighterB, 120, 132, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
+  make(TEXTURES.fighterA, 105, 154, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
+  make(TEXTURES.fighterB, 105, 154, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
   make(TEXTURES.shark, 72, 40, drawShark);
   make(TEXTURES.foam, 96, 28, drawFoam);
   make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));
