@@ -125,6 +125,9 @@ for (const [key, [sub, fps, repeat]] of Object.entries(OBJECTS)) {
 const PROPS = {
   "pirate-barrel": "7-Objects/12-Other Objects/Barrel.png",
   "pirate-bottle": "7-Objects/12-Other Objects/Green Bottle.png",
+  "pirate-table": "7-Objects/12-Other Objects/Table.png",
+  "pirate-chair": "7-Objects/12-Other Objects/Chair.png",
+  "pirate-skull": "7-Objects/12-Other Objects/Skull.png",
   "bomb-off": "7-Objects/1-BOMB/1-Bomb Off/1.png",
   cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
 };

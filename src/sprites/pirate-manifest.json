@@ -156,6 +156,21 @@
       "width": 14,
       "height": 24
     },
+    "pirate-table": {
+      "url": "assets/pirate/pirate-table.png",
+      "width": 80,
+      "height": 32
+    },
+    "pirate-chair": {
+      "url": "assets/pirate/pirate-chair.png",
+      "width": 32,
+      "height": 56
+    },
+    "pirate-skull": {
+      "url": "assets/pirate/pirate-skull.png",
+      "width": 19,
+      "height": 14
+    },
     "bomb-off": {
       "url": "assets/pirate/bomb-off.png",
       "width": 96,
