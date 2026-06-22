@@ -57,13 +57,7 @@ export class FightScene extends SeaScene {
     this.attackRange = 150 * s;
     const cfg = { scale: 2.4 * s, speed: 175 * s, gap: 120 * s, minGap: 90 * s, minX: stageL, maxX: stageR };
 
-    // Deck (a wooden plank strip the pirates stand on).
-    const deck = this.add.graphics().setDepth(-10);
-    deck.fillStyle(PALETTE.woodDark, 1);
-    deck.fillRect(0, groundY, L.w, L.bottom - groundY + 20 * s);
-    deck.fillStyle(PALETTE.wood, 1);
-    deck.fillRect(0, groundY, L.w, 8 * s);
-
+    // The pirates duel on the beach's painted sand (no wooden deck).
     this.groundY = groundY;
     this.addDeckProps(stageL, stageR, groundY, s);
 

@@ -30,6 +30,43 @@ const CREATURES = {
       dead: { ids: [14, 15, 16, 17], fps: 10, repeat: 0 },
     },
   },
+  arthur: {
+    rows: [5, 5, 4, 5],
+    rowGap: 12,
+    anims: {
+      idle: { ids: [1, 2, 3, 4, 5], fps: 6, repeat: -1 },
+      run: { ids: [6, 7, 8, 9, 10], fps: 10, repeat: -1 },
+      attack: { ids: [11, 12, 13, 14], fps: 14, repeat: 0 },
+      telescope: { ids: [15, 16, 17, 18, 19], fps: 8, repeat: 0 },
+    },
+  },
+  parrot: {
+    rows: [4, 5, 4, 3],
+    anims: {
+      idle: { ids: [1, 2, 3, 4], fps: 6, repeat: -1 },
+      fly: { ids: [5, 6, 7, 8, 9], fps: 12, repeat: -1 },
+      talk: { ids: [10, 11, 12, 13], fps: 8, repeat: 0 },
+      squawk: { ids: [14, 15, 16], fps: 10, repeat: 0 },
+    },
+  },
+  chest: {
+    rows: [4, 5, 4, 4],
+    anims: {
+      closed: { ids: [1, 2, 3, 4], fps: 6, repeat: -1 },
+      opening: { ids: [5, 6, 7, 8, 9], fps: 12, repeat: 0 },
+      open: { ids: [10, 11, 12, 13], fps: 6, repeat: -1 },
+      closing: { ids: [14, 15, 16, 17], fps: 12, repeat: 0 },
+    },
+  },
+  cannon: {
+    rows: [4, 5, 4],
+    equalSplit: true,
+    anims: {
+      idle: { ids: [1, 2, 3, 4], fps: 6, repeat: -1 },
+      fire: { ids: [5, 6, 7, 8, 9], fps: 16, repeat: 0 },
+      smoke: { ids: [10, 11, 12, 13], fps: 10, repeat: 0 },
+    },
+  },
 };
 
 const name = process.argv[2];
@@ -110,7 +147,7 @@ for (let y = 0; y < H; y++) {
   for (let x = 0; x < W; x++) if (mask(x, y)) c++;
   rowHas[y] = c > 6;
 }
-const rows = bands(rowHas, 24, 40);
+const rows = bands(rowHas, CREATURES[name].rowGap ?? 24, 40);
 const rowCounts = CREATURES[name].rows;
 if (rows.length !== rowCounts.length) {
   console.error(`detected ${rows.length} rows, config expects ${rowCounts.length}`);
@@ -129,22 +166,30 @@ function splitRow(y0, y1, K) {
   }
   let first = content.indexOf(true);
   let last = content.lastIndexOf(true);
-  const gaps = [];
-  let s = -1;
-  for (let x = first; x <= last; x++) {
-    if (!content[x]) {
-      if (s < 0) s = x;
-    } else if (s >= 0) {
-      gaps.push({ mid: (s + x - 1) >> 1, w: x - s });
-      s = -1;
+  let edges;
+  if (CREATURES[name].equalSplit) {
+    // Even cells across the content extent — robust when smoke/spray bridges the
+    // gaps between evenly-spaced frames.
+    const cw = (last - first + 1) / K;
+    edges = Array.from({ length: K + 1 }, (_, i) => Math.round(first + i * cw));
+  } else {
+    const gaps = [];
+    let s = -1;
+    for (let x = first; x <= last; x++) {
+      if (!content[x]) {
+        if (s < 0) s = x;
+      } else if (s >= 0) {
+        gaps.push({ mid: (s + x - 1) >> 1, w: x - s });
+        s = -1;
+      }
     }
+    const cuts = gaps
+      .sort((a, b) => b.w - a.w)
+      .slice(0, K - 1)
+      .map((g) => g.mid)
+      .sort((a, b) => a - b);
+    edges = [first, ...cuts, last + 1];
   }
-  const cuts = gaps
-    .sort((a, b) => b.w - a.w)
-    .slice(0, K - 1)
-    .map((g) => g.mid)
-    .sort((a, b) => a - b);
-  const edges = [first, ...cuts, last + 1];
   const out = [];
   for (let i = 0; i < K; i++) {
     const x0 = edges[i];

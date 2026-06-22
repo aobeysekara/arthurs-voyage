@@ -116,11 +116,8 @@ export class GameScene extends SeaScene {
       "#e0d2aa",
     );
 
-    // Foreground ship deck the spelling plays out on.
+    // Props and pirates stand on the beach's painted sand (no wooden deck).
     const deckTop = L.bottom - L.safeH * 0.22;
-    const deckH = L.h - deckTop;
-    this.add.tileSprite(L.cx, deckTop + deckH / 2, L.w, deckH, "deck-plank").setDepth(-20).setTileScale(0.85 * s);
-    this.add.rectangle(L.cx, deckTop, L.w, 4 * s, PALETTE.woodDark).setDepth(-19);
     const barrel = this.add.image(L.right - 66 * s, deckTop + 30 * s, "pirate-barrel").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
     this.tweens.add({ targets: barrel, angle: { from: -3, to: 3 }, duration: 1900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     const bottle = this.add.image(L.right - 106 * s, deckTop + 26 * s, "pirate-bottle").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);

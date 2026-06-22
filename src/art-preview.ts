@@ -29,8 +29,8 @@ class PreviewScene extends Phaser.Scene {
     };
 
     // Hero: animated Arthur (Captain) big on the left.
-    this.add.sprite(230, 360, "captain-idle").setScale(3.0).play("captain-idle");
-    label(20, 40, "ARTHUR (captain, 3x)");
+    this.add.sprite(230, 360, "captain-idle").setScale(1.1).play("captain-idle");
+    label(20, 40, "ARTHUR (captain)");
 
     // Remaining code-drawn art in a grid on the right.
     const keys: string[] = [

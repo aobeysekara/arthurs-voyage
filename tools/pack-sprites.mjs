@@ -19,16 +19,16 @@ const OUT_DIR = resolve("public/assets/pirate");
 mkdirSync(OUT_DIR, { recursive: true });
 
 // Arthur (the captain-* keys) is sliced from an AI sprite sheet by
-// tools/extract-arthur.mjs then stylised by tools/stylize-pixel.mjs (downsampled
-// to Pirate Bomb pixel density), so we only reference those strips here (they
-// must already exist in public/assets/pirate/). Dims are the post-stylise sizes.
+// tools/slice-captain.mjs (a clean authored sheet with the parrot drawn in). They
+// must already exist in public/assets/pirate/. #15 has no hurt/death pose, so
+// captain-hit/dead reuse the first idle frame (keeps a consistent on-screen size).
 const CAPTAIN_SHEETS = {
-  "captain-idle": { url: "assets/pirate/arthur-idle.png", frameWidth: 77, frameHeight: 95, frames: 4, fps: 6, repeat: -1 },
-  "captain-run": { url: "assets/pirate/arthur-run.png", frameWidth: 82, frameHeight: 98, frames: 4, fps: 10, repeat: -1 },
-  "captain-attack": { url: "assets/pirate/arthur-attack.png", frameWidth: 110, frameHeight: 103, frames: 5, fps: 14, repeat: 0 },
-  "captain-telescope": { url: "assets/pirate/arthur-telescope.png", frameWidth: 105, frameHeight: 103, frames: 4, fps: 8, repeat: 0 },
-  "captain-hit": { url: "assets/pirate/arthur-hit.png", frameWidth: 175, frameHeight: 90, frames: 1, fps: 12, repeat: 0 },
-  "captain-dead": { url: "assets/pirate/arthur-dead.png", frameWidth: 175, frameHeight: 90, frames: 4, fps: 8, repeat: 0 },
+  "captain-idle": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 5, fps: 6, repeat: -1 },
+  "captain-run": { url: "assets/pirate/arthur-run.png", frameWidth: 248, frameHeight: 252, frames: 5, fps: 10, repeat: -1 },
+  "captain-attack": { url: "assets/pirate/arthur-attack.png", frameWidth: 540, frameHeight: 235, frames: 4, fps: 14, repeat: 0 },
+  "captain-telescope": { url: "assets/pirate/arthur-telescope.png", frameWidth: 224, frameHeight: 239, frames: 5, fps: 8, repeat: 0 },
+  "captain-hit": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 1, fps: 12, repeat: 0 },
+  "captain-dead": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 1, fps: 8, repeat: 0 },
 };
 
 // Kraken + shark: sliced from clean pixel-art sheets by tools/slice-monster.mjs
@@ -58,7 +58,7 @@ const SHIP_SHEETS = {
 
 // Animated sunny-beach background (6-frame surf loop). Lives in assets/ root.
 const BEACH_SHEETS = {
-  "beach-wave": { url: "assets/beach-wave.png", frameWidth: 248, frameHeight: 246, frames: 6, fps: 6, repeat: -1 },
+  "beach-wave": { url: "assets/beach-wave.png", frameWidth: 293, frameHeight: 142, frames: 6, fps: 6, repeat: -1 },
 };
 
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
