@@ -7,12 +7,18 @@ export abstract class SeaScene extends Phaser.Scene {
   private builtW = 0;
   private builtH = 0;
 
+  // Scenes override to pick their animated background (one key, or two to
+  // slowly crossfade between them).
+  protected bgKey(): string | string[] {
+    return "beach-wave";
+  }
+
   create(): void {
     this.layout = computeLayout(this);
     this.builtW = this.scale.width;
     this.builtH = this.scale.height;
 
-    buildBackground(this, this.layout);
+    buildBackground(this, this.layout, this.bgKey());
     this.buildContent();
     this.cameras.main.fadeIn(280, 8, 14, 16);
 

@@ -326,16 +326,33 @@ export function buildTextures(scene: Phaser.Scene): void {
   makeGlow(scene);
 }
 
-export function buildBackground(scene: Phaser.Scene, L: Layout): void {
-  const { w, h } = L;
+function addBg(scene: Phaser.Scene, L: Layout, key: string): Phaser.GameObjects.Sprite {
+  const bg = scene.add.sprite(L.cx, L.cy, key).setDepth(-100).play(key);
+  bg.setScale(Math.max(L.w / bg.width, L.h / bg.height));
+  return bg;
+}
 
-  // Animated tropical-beach background (6-frame surf loop), cover-fit.
-  const beach = scene.add.sprite(L.cx, L.cy, "beach-wave").setDepth(-100).play("beach-wave");
-  beach.setScale(Math.max(w / beach.width, h / beach.height));
+// `bg` is the animated background key (or two keys to slowly crossfade, e.g. the
+// spelling scene's sun⇄rain cycle). Ships and sea creatures ride the painted
+// sea line; the scenes already contain sky/islands/clouds so we don't spawn them.
+export function buildBackground(scene: Phaser.Scene, L: Layout, bg: string | string[] = "beach-wave"): void {
+  const keys = Array.isArray(bg) ? bg : [bg];
+  const sprites = keys.map((k) => addBg(scene, L, k));
+  if (sprites.length > 1) {
+    // Crossfade to the second background and back, ~20s each way.
+    sprites[1].setAlpha(0);
+    scene.tweens.add({
+      targets: sprites[1],
+      alpha: { from: 0, to: 1 },
+      duration: 2500,
+      hold: 17500,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+  }
 
-  // The beach's sea sits in a band below the horizon; ships and sea creatures
-  // ride it (gulls fly in the sky above).
-  const horizon = Math.round(h * 0.3);
+  const horizon = Math.round(L.h * 0.45);
   spawnShips(scene, L, horizon);
   spawnWhale(scene, L, horizon);
   spawnKraken(scene, L, horizon);
@@ -373,7 +390,7 @@ export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, heigh
 function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.18;
+  const swimY = horizon + sea * 0.09;
   const whale = scene.add
     .sprite(-140, swimY, "whale-idle")
     .setDepth(-62)
@@ -397,7 +414,7 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.28;
+  const swimY = horizon + sea * 0.16;
   const kraken = scene.add
     .sprite(-260, swimY, "kraken-idle")
     .setDepth(-63)
@@ -419,7 +436,7 @@ function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.14;
+  const swimY = horizon + sea * 0.07;
   const shark = scene.add
     .sprite(-200, swimY, "shark-idle")
     .setDepth(-61)
@@ -442,8 +459,8 @@ function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.1, scale: 0.42 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.22, scale: 0.32 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.05, scale: 0.42 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.13, scale: 0.32 * s, duration: 56000, delay: 7000, rightward: false },
   ];
   for (const ship of ships) {
     const fromX = ship.rightward ? -180 : w + 180;

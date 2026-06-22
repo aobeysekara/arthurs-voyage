@@ -184,6 +184,30 @@
       "fps": 6,
       "repeat": -1
     },
+    "bg-night": {
+      "url": "assets/bg-night.png",
+      "frameWidth": 696,
+      "frameHeight": 319,
+      "frames": 6,
+      "fps": 6,
+      "repeat": -1
+    },
+    "bg-storm": {
+      "url": "assets/bg-storm.png",
+      "frameWidth": 697,
+      "frameHeight": 315,
+      "frames": 6,
+      "fps": 6,
+      "repeat": -1
+    },
+    "bg-rain": {
+      "url": "assets/bg-rain.png",
+      "frameWidth": 721,
+      "frameHeight": 321,
+      "frames": 6,
+      "fps": 6,
+      "repeat": -1
+    },
     "parrot-idle": {
       "url": "assets/pirate/parrot-idle.png",
       "frameWidth": 174,

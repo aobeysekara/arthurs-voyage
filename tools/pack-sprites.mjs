@@ -56,9 +56,12 @@ const SHIP_SHEETS = {
   "ship-victory": { url: "assets/pirate/ship-victory.png", frameWidth: 137, frameHeight: 168, frames: 4, fps: 6, repeat: -1 },
 };
 
-// Animated tropical-beach background (6-frame surf loop). Lives in assets/ root.
+// Per-scene animated backgrounds (6-frame loops). Live in assets/ root.
 const BEACH_SHEETS = {
   "beach-wave": { url: "assets/beach-wave.png", frameWidth: 248, frameHeight: 246, frames: 6, fps: 6, repeat: -1 },
+  "bg-night": { url: "assets/bg-night.png", frameWidth: 696, frameHeight: 319, frames: 6, fps: 6, repeat: -1 },
+  "bg-storm": { url: "assets/bg-storm.png", frameWidth: 697, frameHeight: 315, frames: 6, fps: 6, repeat: -1 },
+  "bg-rain": { url: "assets/bg-rain.png", frameWidth: 721, frameHeight: 321, frames: 6, fps: 6, repeat: -1 },
 };
 
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }

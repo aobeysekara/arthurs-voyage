@@ -10,6 +10,10 @@ export class LoadingScene extends SeaScene {
     super(SCENES.loading);
   }
 
+  protected bgKey(): string {
+    return "bg-night";
+  }
+
   protected buildContent(): void {
     const L = this.layout;
     const s = L.s;
