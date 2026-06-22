@@ -189,9 +189,10 @@ export class GameScene extends SeaScene {
 
     const rows = pool.length > 7 ? 2 : 1;
     const perRow = Math.ceil(pool.length / rows);
-    const spacing = Math.min(104 * s, this.stageW / perRow);
-    const size = spacing * 0.86;
-    const rowGap = size + 14 * s;
+    // Two-row trays use smaller tiles so the top row clears the word slots.
+    const spacing = Math.min(rows === 2 ? 82 * s : 104 * s, this.stageW / perRow);
+    const size = spacing * (rows === 2 ? 0.8 : 0.86);
+    const rowGap = size + (rows === 2 ? 6 * s : 14 * s);
     const topY = this.trayY - (rows - 1) * rowGap;
 
     pool.forEach((letter, i) => {
