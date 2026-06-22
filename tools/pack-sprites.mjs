@@ -44,6 +44,18 @@ const MONSTER_SHEETS = {
   "shark-dead": { url: "assets/pirate/shark-dead.png", frameWidth: 269, frameHeight: 194, frames: 4, fps: 10, repeat: 0 },
 };
 
+// Animated pirate galleon, sliced by tools/slice-ship.mjs (native res, crisp).
+const SHIP_SHEETS = {
+  "ship-idle": { url: "assets/pirate/ship-idle.png", frameWidth: 133, frameHeight: 174, frames: 4, fps: 6, repeat: -1 },
+  "ship-sailing": { url: "assets/pirate/ship-sailing.png", frameWidth: 154, frameHeight: 183, frames: 6, fps: 10, repeat: -1 },
+  "ship-accelerate": { url: "assets/pirate/ship-accelerate.png", frameWidth: 147, frameHeight: 166, frames: 5, fps: 12, repeat: 0 },
+  "ship-decelerate": { url: "assets/pirate/ship-decelerate.png", frameWidth: 136, frameHeight: 161, frames: 5, fps: 12, repeat: 0 },
+  "ship-attack": { url: "assets/pirate/ship-attack.png", frameWidth: 163, frameHeight: 167, frames: 5, fps: 14, repeat: 0 },
+  "ship-damage": { url: "assets/pirate/ship-damage.png", frameWidth: 151, frameHeight: 167, frames: 5, fps: 14, repeat: 0 },
+  "ship-sinking": { url: "assets/pirate/ship-sinking.png", frameWidth: 152, frameHeight: 149, frames: 6, fps: 10, repeat: 0 },
+  "ship-victory": { url: "assets/pirate/ship-victory.png", frameWidth: 137, frameHeight: 168, frames: 4, fps: 6, repeat: -1 },
+};
+
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
 const CHARS = {
   bald: {
@@ -105,7 +117,7 @@ function packStrip(files, outName, recolor) {
   return { w, h, count: frames.length };
 }
 
-const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS } };
+const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS } };
 
 for (const [char, cfg] of Object.entries(CHARS)) {
   for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {

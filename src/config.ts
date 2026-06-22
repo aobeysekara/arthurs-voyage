@@ -45,7 +45,6 @@ export const TEXTURES = {
   star: "star",
   coin: "coin",
   woodButton: "wood-button",
-  ship: "ship",
   cloud: "cloud",
   gull: "gull",
   island: "island",

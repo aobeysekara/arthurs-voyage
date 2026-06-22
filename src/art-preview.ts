@@ -38,7 +38,6 @@ class PreviewScene extends Phaser.Scene {
       TEXTURES.parrot,
       TEXTURES.chest,
       TEXTURES.chestOpen,
-      TEXTURES.ship,
       TEXTURES.fish,
       TEXTURES.barrel,
       TEXTURES.flag,
@@ -64,7 +63,7 @@ class PreviewScene extends Phaser.Scene {
     // Imported sprites, playing their animations, each fit to a ~120px box.
     const animKeys = [
       "captain-idle", "captain-run", "captain-attack", "captain-telescope", "bald-idle",
-      "whale-idle", "kraken-idle", "kraken-attack", "shark-idle", "shark-attack",
+      "whale-idle", "kraken-idle", "kraken-attack", "shark-idle", "shark-attack", "ship-sailing",
     ];
     animKeys.forEach((key, i) => {
       const ax = 95 + (i % 5) * 150;

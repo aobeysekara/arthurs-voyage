@@ -127,68 +127,6 @@ function drawChest(g: Phaser.GameObjects.Graphics, open: boolean): void {
   }
 }
 
-// A blocky pixel-art galleon, drawn on a grid (native 192x150).
-function drawShip(g: Phaser.GameObjects.Graphics): void {
-  const px = (x: number, y: number, w: number, h: number, c: number): void => {
-    g.fillStyle(c, 1);
-    g.fillRect(x, y, w, h);
-  };
-  const sail = 0xe0d2aa;
-  const sailSh = 0xc9b78a;
-  const stripe = PALETTE.red;
-  const mast = 0x3a2716;
-
-  // Rigging lines.
-  px(95, 18, 2, 86, 0x2a1d10);
-  px(133, 30, 2, 74, 0x2a1d10);
-
-  // Sails (behind masts).
-  px(56, 38, 76, 56, sail); // main sail
-  px(122, 86, 10, 8, sailSh);
-  px(56, 50, 76, 8, stripe);
-  px(56, 72, 76, 8, stripe);
-  px(124, 38, 4, 56, sailSh); // billow shade
-  px(74, 18, 44, 16, sail); // topsail
-  px(74, 26, 44, 5, stripe);
-  px(132, 50, 38, 40, sail); // fore sail
-  px(132, 62, 38, 7, stripe);
-  px(166, 50, 4, 40, sailSh);
-
-  // Jolly Roger on the main sail.
-  px(86, 56, 16, 16, PALETTE.white);
-  px(88, 72, 12, 4, PALETTE.white);
-  px(90, 61, 4, 4, PALETTE.black);
-  px(96, 61, 4, 4, PALETTE.black);
-
-  // Masts + crow's nest.
-  px(92, 16, 6, 88, mast);
-  px(130, 30, 5, 74, mast);
-  px(84, 14, 22, 8, PALETTE.wood);
-  px(84, 12, 22, 3, PALETTE.gold);
-
-  // Flag.
-  px(98, 4, 30, 13, PALETTE.black);
-  px(108, 7, 7, 7, PALETTE.white);
-  px(106, 14, 11, 3, PALETTE.white);
-
-  // Hull (stepped pixel trapezoid).
-  px(20, 96, 152, 6, PALETTE.woodLight); // deck rail
-  px(24, 102, 144, 5, PALETTE.gold); // gold trim
-  px(20, 107, 152, 12, PALETTE.wood);
-  px(32, 119, 128, 11, PALETTE.wood);
-  px(48, 130, 96, 10, PALETTE.woodDark);
-  px(64, 140, 64, 7, PALETTE.woodDark);
-  // Portholes.
-  for (const x of [54, 82, 110, 138]) {
-    px(x, 110, 10, 10, PALETTE.gold);
-    px(x + 3, 113, 4, 4, PALETTE.black);
-  }
-  // Bowsprit.
-  px(168, 98, 22, 5, PALETTE.woodDark);
-  // Foam at the waterline.
-  for (let x = 40; x < 160; x += 18) px(x, 146, 9, 4, 0xece2cb);
-}
-
 function drawPorthole(g: Phaser.GameObjects.Graphics, size: number): void {
   const r = size / 2;
   g.fillStyle(PALETTE.goldDark, 1);
@@ -483,7 +421,6 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.coin, 44, 44, (g) => drawCoin(g, 44));
   make(TEXTURES.chest, 120, 100, (g) => drawChest(g, false));
   make(TEXTURES.chestOpen, 120, 100, (g) => drawChest(g, true));
-  make(TEXTURES.ship, 180, 140, drawShip);
   make(TEXTURES.cloud, 144, 66, drawCloud);
   make(TEXTURES.gull, 30, 16, drawGull);
   make(TEXTURES.island, 170, 110, drawIsland);
@@ -883,18 +820,19 @@ function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.18, scale: 0.58 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.4, scale: 0.44 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.18, scale: 0.62 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.4, scale: 0.48 * s, duration: 56000, delay: 7000, rightward: false },
   ];
   for (const ship of ships) {
     const fromX = ship.rightward ? -180 : w + 180;
     const toX = ship.rightward ? w + 180 : -180;
     const img = scene.add
-      .image(fromX, ship.y, TEXTURES.ship)
+      .sprite(fromX, ship.y, "ship-sailing")
       .setDepth(-60)
       .setScale(ship.scale)
       .setAlpha(0.95)
-      .setFlipX(!ship.rightward);
+      .setFlipX(!ship.rightward)
+      .play("ship-sailing");
     scene.tweens.add({ targets: img, x: toX, duration: ship.duration, delay: ship.delay, repeat: -1, ease: "Linear" });
     scene.tweens.add({ targets: img, y: ship.y - 5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     scene.tweens.add({
