@@ -44,10 +44,6 @@ export class FightScene extends SeaScene {
     this.twoPlayer = !!data?.twoPlayer;
   }
 
-  protected bgKey(): string {
-    return "bg-storm";
-  }
-
   protected buildContent(): void {
     const L = this.layout;
     const s = L.s;

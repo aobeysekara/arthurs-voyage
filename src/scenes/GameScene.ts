@@ -53,10 +53,6 @@ export class GameScene extends SeaScene {
     super(SCENES.game);
   }
 
-  protected bgKey(): string[] {
-    return ["beach-wave", "bg-rain"];
-  }
-
   protected buildContent(): void {
     const L = this.layout;
     const s = L.s;

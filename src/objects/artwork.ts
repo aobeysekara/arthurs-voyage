@@ -332,25 +332,11 @@ function addBg(scene: Phaser.Scene, L: Layout, key: string): Phaser.GameObjects.
   return bg;
 }
 
-// `bg` is the animated background key (or two keys to slowly crossfade, e.g. the
-// spelling scene's sun⇄rain cycle). Ships and sea creatures ride the painted
-// sea line; the scenes already contain sky/islands/clouds so we don't spawn them.
-export function buildBackground(scene: Phaser.Scene, L: Layout, bg: string | string[] = "beach-wave"): void {
-  const keys = Array.isArray(bg) ? bg : [bg];
-  const sprites = keys.map((k) => addBg(scene, L, k));
-  if (sprites.length > 1) {
-    // Crossfade to the second background and back, ~20s each way.
-    sprites[1].setAlpha(0);
-    scene.tweens.add({
-      targets: sprites[1],
-      alpha: { from: 0, to: 1 },
-      duration: 2500,
-      hold: 17500,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
-  }
+// The animated sunny beach is the background for every scene. Ships and sea
+// creatures ride the painted sea line; the scene already contains
+// sky/islands/clouds so we don't spawn them.
+export function buildBackground(scene: Phaser.Scene, L: Layout): void {
+  addBg(scene, L, "beach-wave");
 
   const horizon = Math.round(L.h * 0.45);
   spawnShips(scene, L, horizon);
