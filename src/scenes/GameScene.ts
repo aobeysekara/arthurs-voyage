@@ -126,8 +126,12 @@ export class GameScene extends SeaScene {
     const deckH = L.h - deckTop;
     this.add.tileSprite(L.cx, deckTop + deckH / 2, L.w, deckH, "deck-plank").setDepth(-20).setTileScale(0.85 * s);
     this.add.rectangle(L.cx, deckTop, L.w, 4 * s, PALETTE.woodDark).setDepth(-19);
-    this.add.image(L.right - 64 * s, deckTop + 30 * s, "pirate-barrel").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
-    this.add.image(L.right - 104 * s, deckTop + 26 * s, "pirate-bottle").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
+    const barrel = this.add.image(L.right - 66 * s, deckTop + 30 * s, "pirate-barrel").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
+    this.tweens.add({ targets: barrel, angle: { from: -3, to: 3 }, duration: 1900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    const bottle = this.add.image(L.right - 106 * s, deckTop + 26 * s, "pirate-bottle").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
+    this.tweens.add({ targets: bottle, angle: { from: 3, to: -4 }, duration: 2300, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    // Flickering candle for constant ambient motion.
+    this.add.sprite(L.left + 150 * s, deckTop + 4 * s, "candle").setOrigin(0.5, 1).setDepth(-17).setScale(1.2 * s).play("candle");
 
     this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 0.82 * s);
     addParrot(this, L.left + 104 * s, L.bottom - L.safeH * 0.23 - 58 * s, 0.78 * s);

@@ -71,6 +71,7 @@ const OBJECTS = {
   "cannon-idle": ["7-Objects/16-Enemy-Cannon/1-Idle", 6, -1],
   "cannon-attack": ["7-Objects/16-Enemy-Cannon/2-Attack", 18, 0],
   heart: ["7-Objects/17-Heart/1-Idle", 12, -1],
+  candle: ["7-Objects/6-Candle", 10, -1],
 };
 
 // single 64x64 tiles cropped from a tileset atlas: [file, col, row, size]

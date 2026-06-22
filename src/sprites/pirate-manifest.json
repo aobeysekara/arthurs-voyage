@@ -135,6 +135,14 @@
       "frames": 22,
       "fps": 12,
       "repeat": -1
+    },
+    "candle": {
+      "url": "assets/pirate/candle.png",
+      "frameWidth": 14,
+      "frameHeight": 32,
+      "frames": 8,
+      "fps": 10,
+      "repeat": -1
     }
   },
   "props": {
