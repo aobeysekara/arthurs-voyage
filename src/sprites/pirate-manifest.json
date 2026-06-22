@@ -176,6 +176,14 @@
       "fps": 6,
       "repeat": -1
     },
+    "beach-wave": {
+      "url": "assets/beach-wave.png",
+      "frameWidth": 248,
+      "frameHeight": 246,
+      "frames": 6,
+      "fps": 6,
+      "repeat": -1
+    },
     "bald-idle": {
       "url": "assets/pirate/bald-idle.png",
       "frameWidth": 63,

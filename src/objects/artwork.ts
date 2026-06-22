@@ -1,7 +1,6 @@
 import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
-import { applyCRT } from "../fx/crt";
 
 // Render a pixel-map (array of equal-length rows) as crisp pixel-art cells.
 function drawPixels(
@@ -441,254 +440,21 @@ export function buildTextures(scene: Phaser.Scene): void {
   makeGlow(scene);
 }
 
-function mix(c1: number, c2: number, t: number): number {
-  const r1 = (c1 >> 16) & 0xff;
-  const g1 = (c1 >> 8) & 0xff;
-  const b1 = c1 & 0xff;
-  const r = Math.round(r1 + (((c2 >> 16) & 0xff) - r1) * t);
-  const gg = Math.round(g1 + (((c2 >> 8) & 0xff) - g1) * t);
-  const b = Math.round(b1 + ((c2 & 0xff) - b1) * t);
-  return (r << 16) | (gg << 8) | b;
-}
+export function buildBackground(scene: Phaser.Scene, L: Layout): void {
+  const { w, h } = L;
 
-// Posterised colour bands with a checkerboard dither between them — classic 8-bit gradient.
-function posterise(
-  g: Phaser.GameObjects.Graphics,
-  top: number,
-  height: number,
-  c1: number,
-  c2: number,
-  bands: number,
-  w: number,
-  cell: number,
-): void {
-  const bandH = height / bands;
-  const cols: number[] = [];
-  for (let i = 0; i < bands; i++) cols.push(mix(c1, c2, bands === 1 ? 0 : i / (bands - 1)));
-  for (let i = 0; i < bands; i++) {
-    g.fillStyle(cols[i], 1);
-    g.fillRect(0, Math.floor(top + i * bandH), w, Math.ceil(bandH) + 1);
-  }
-  for (let i = 0; i < bands - 1; i++) {
-    const by = Math.floor(top + (i + 1) * bandH);
-    g.fillStyle(cols[i + 1], 1);
-    for (let cx = 0; cx < w; cx += cell * 2) g.fillRect(cx, by - cell, cell, cell);
-    g.fillStyle(cols[i], 1);
-    for (let cx = cell; cx < w; cx += cell * 2) g.fillRect(cx, by, cell, cell);
-  }
-}
+  // Animated tropical-beach background (6-frame surf loop), cover-fit.
+  const beach = scene.add.sprite(L.cx, L.cy, "beach-wave").setDepth(-100).play("beach-wave");
+  beach.setScale(Math.max(w / beach.width, h / beach.height));
 
-export interface Mood {
-  skyTop: number;
-  skyBottom: number;
-  seaTop: number;
-  seaBottom: number;
-  sun: number; // sun or moon disc
-  stars: boolean;
-  rain: boolean;
-  lightning: boolean;
-}
-
-// Per-level time-of-day moods. `dusk` reproduces the original look.
-export const MOODS: Record<string, Mood> = {
-  dusk: { skyTop: 0x2e3b51, skyBottom: 0x6a7486, seaTop: 0x356b6b, seaBottom: 0x1d3538, sun: 0xcdb783, stars: true, rain: false, lightning: false },
-  day: { skyTop: 0x4a86c4, skyBottom: 0xa6d4ec, seaTop: 0x2f8fa0, seaBottom: 0x16555f, sun: 0xfff0b4, stars: false, rain: false, lightning: false },
-  sunset: { skyTop: 0x4a2f63, skyBottom: 0xe0915a, seaTop: 0x8a5f54, seaBottom: 0x2c2336, sun: 0xffcf72, stars: true, rain: false, lightning: false },
-  storm: { skyTop: 0x161d2b, skyBottom: 0x3a4257, seaTop: 0x274550, seaBottom: 0x101f24, sun: 0x8b94a6, stars: true, rain: true, lightning: true },
-};
-
-export function buildBackground(scene: Phaser.Scene, L: Layout, mood: Mood = MOODS.dusk): void {
-  const { w, h, s } = L;
-  const horizon = Math.round(h * 0.52);
-  const cell = 5;
-
-  const g = scene.add.graphics().setDepth(-100);
-  posterise(g, 0, horizon, mood.skyTop, mood.skyBottom, 5, w, cell);
-  posterise(g, horizon, h - horizon, mood.seaTop, mood.seaBottom, 5, w, cell);
-
-  // Pixel starfield in the upper sky.
-  if (mood.stars) {
-    g.fillStyle(PALETTE.cream, 0.7);
-    for (let i = 0; i < 26; i++) {
-      const sx = (i * 137 + 40) % w;
-      const sy = (i * 89 + 30) % Math.floor(horizon * 0.6);
-      g.fillRect(sx, sy, 3, 3);
-    }
-  }
-
-  // Sun or moon, near the top-left.
-  const sunX = L.left + 50 * s;
-  const sunY = horizon * 0.42;
-  g.fillStyle(mood.sun, 0.22);
-  g.fillCircle(sunX, sunY, 64 * s);
-  g.fillStyle(mood.sun, 1);
-  g.fillCircle(sunX, sunY, 44 * s);
-
-  // Wave highlights.
-  g.fillStyle(PALETTE.white, 0.08);
-  const waveGap = Math.max(16, (h - horizon) / 7);
-  for (let i = 0; i < 6; i++) {
-    g.fillRect(0, horizon + 12 + i * waveGap, w, Math.max(2, 3 * s));
-  }
-
-  // Twinkling water glints.
-  for (let i = 0; i < 14; i++) {
-    const gx = (i * 101 + 30) % w;
-    const gy = horizon + 18 + ((i * 57) % Math.max(20, h - horizon - 30));
-    const glint = scene.add.rectangle(gx, gy, 5, 2, 0xece2cb, 0.0).setDepth(-90);
-    scene.tweens.add({
-      targets: glint,
-      alpha: { from: 0, to: 0.55 },
-      duration: 800 + (i % 5) * 160,
-      delay: i * 170,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
-  }
-
-  spawnIsland(scene, L, horizon);
-  spawnClouds(scene, L, horizon);
+  // The beach's sea sits in a band below the horizon; ships and sea creatures
+  // ride it (gulls fly in the sky above).
+  const horizon = Math.round(h * 0.3);
   spawnShips(scene, L, horizon);
   spawnWhale(scene, L, horizon);
   spawnKraken(scene, L, horizon);
   spawnShark(scene, L, horizon);
   spawnGulls(scene, L, horizon);
-  spawnBarrel(scene, L, horizon);
-  spawnLeapingFish(scene, L, horizon);
-  spawnWater(scene, L, horizon);
-  if (mood.rain) spawnRain(scene, L);
-  if (mood.lightning) spawnLightning(scene, L);
-}
-
-// Slanted rain streaks falling continuously across the screen.
-function spawnRain(scene: Phaser.Scene, L: Layout): void {
-  const { w, h } = L;
-  for (let i = 0; i < 46; i++) {
-    const x = (i * 53) % w;
-    const len = 14 + (i % 3) * 6;
-    const drop = scene.add.line(0, 0, x, -len, x - 7, 0, 0xbfd0dd, 0.35).setOrigin(0, 0).setDepth(-30);
-    const fall = (): void => {
-      drop.y = -len;
-      drop.x = 0;
-      scene.tweens.add({
-        targets: drop,
-        y: h + len,
-        x: -40,
-        duration: 620 + (i % 5) * 80,
-        ease: "Linear",
-        onComplete: fall,
-      });
-    };
-    scene.time.delayedCall((i * 37) % 900, fall);
-  }
-}
-
-// Occasional lightning flash, with a brief sky-brightening.
-function spawnLightning(scene: Phaser.Scene, L: Layout): void {
-  const flash = scene.add.rectangle(L.cx, L.cy, L.w, L.h, 0xdfe7f4, 0).setDepth(960);
-  const strike = (): void => {
-    scene.tweens.add({
-      targets: flash,
-      alpha: { from: 0.55, to: 0 },
-      duration: 220,
-      ease: "Quad.easeOut",
-    });
-  };
-  scene.time.addEvent({ delay: 6000, loop: true, startAt: 3000, callback: strike });
-}
-
-// Scrolling foam layers: a slow far line and a faster near band (parallax depth).
-function spawnWater(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, h, s } = L;
-  const far = scene.add
-    .tileSprite(w / 2, horizon + (h - horizon) * 0.4, w, 28 * 0.7 * s, TEXTURES.foam)
-    .setDepth(-66)
-    .setTileScale(0.7 * s)
-    .setAlpha(0.4);
-  scene.tweens.add({ targets: far, tilePositionX: "-=96", duration: 7000, repeat: -1 });
-  const near = scene.add
-    .tileSprite(w / 2, h - 14 * s, w, 28 * s, TEXTURES.foam)
-    .setDepth(-44)
-    .setTileScale(s)
-    .setAlpha(0.85);
-  scene.tweens.add({ targets: near, tilePositionX: "+=96", duration: 2600, repeat: -1 });
-}
-
-function spawnBarrel(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const y = horizon + (L.h - horizon) * 0.6;
-  const barrel = scene.add
-    .image(L.left + L.safeW * 0.8, y, TEXTURES.barrel)
-    .setDepth(-58)
-    .setScale(0.7 * L.s)
-    .setAlpha(0.95);
-  scene.tweens.add({ targets: barrel, y: y - 6 * L.s, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-  scene.tweens.add({
-    targets: barrel,
-    angle: { from: -6, to: 6 },
-    duration: 2100,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
-}
-
-function spawnLeapingFish(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const launch = (): void => {
-    const x = L.left + 40 + Math.random() * (L.safeW - 80);
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const peak = 40 + Math.random() * 40;
-    const fish = scene.add
-      .image(x, horizon + 10, TEXTURES.fish)
-      .setDepth(-59)
-      .setScale(0.8 * L.s)
-      .setAlpha(0.9)
-      .setFlipX(dir < 0);
-    scene.tweens.add({
-      targets: fish,
-      y: horizon - peak * L.s,
-      duration: 700,
-      yoyo: true,
-      ease: "Quad.easeOut",
-      onComplete: () => fish.destroy(),
-    });
-    scene.tweens.add({ targets: fish, x: x + dir * 70 * L.s, duration: 1400, ease: "Linear" });
-    scene.tweens.add({ targets: fish, angle: { from: dir * -35, to: dir * 35 }, duration: 1400, ease: "Sine.easeInOut" });
-  };
-  scene.time.addEvent({ delay: 5200, loop: true, callback: launch });
-  scene.time.delayedCall(1800, launch);
-}
-
-export function addScanlines(scene: Phaser.Scene, L: Layout): void {
-  // On WebGL the CRT post-FX shader handles curvature, scanlines, aberration
-  // and vignette; only draw those by hand as a Canvas fallback.
-  const shader = applyCRT(scene);
-
-  if (!shader) {
-    // Vignette: a soft dark gradient on every edge, built from thin fading strips.
-    const v = scene.add.graphics().setDepth(998);
-    const edge = Math.min(L.w, L.h) * 0.18;
-    const step = 3;
-    for (let k = 0; k < edge; k += step) {
-      const a = 0.5 * (1 - k / edge);
-      v.fillStyle(0x000000, a);
-      v.fillRect(0, k, L.w, step); // top
-      v.fillRect(0, L.h - k - step, L.w, step); // bottom
-      v.fillRect(k, 0, step, L.h); // left
-      v.fillRect(L.w - k - step, 0, step, L.h); // right
-    }
-    v.fillStyle(PALETTE.black, 0.13);
-    for (let y = 0; y < L.h; y += 3) {
-      v.fillRect(0, y, L.w, 1);
-    }
-  }
-
-  // CRT bezel: a chunky dark frame with a faint gold inner edge.
-  const g = scene.add.graphics().setDepth(1000);
-  g.lineStyle(Math.max(8, 10 * L.s), 0x0a0806, 1);
-  g.strokeRoundedRect(3, 3, L.w - 6, L.h - 6, 26);
-  g.lineStyle(2, PALETTE.gold, 0.25);
-  g.strokeRoundedRect(11, 11, L.w - 22, L.h - 22, 20);
 }
 
 export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, height: number, scale: number): void {
@@ -717,45 +483,15 @@ export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, heigh
   });
 }
 
-function spawnIsland(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  scene.add
-    .image(L.right - 55 * L.s, horizon + 4, TEXTURES.island)
-    .setOrigin(0.5, 1)
-    .setDepth(-80)
-    .setScale(0.62 * L.s);
-}
-
-function spawnClouds(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, s } = L;
-  scene.add.image(L.left + L.safeW * 0.28, horizon * 0.3, TEXTURES.cloud).setDepth(-70).setScale(0.85 * s).setAlpha(0.9);
-  scene.add.image(L.left + L.safeW * 0.7, horizon * 0.2, TEXTURES.cloud).setDepth(-70).setScale(0.65 * s).setAlpha(0.85);
-
-  const drifters = [
-    { y: horizon * 0.18, scale: 0.8 * s, duration: 48000, delay: 0 },
-    { y: horizon * 0.5, scale: 0.6 * s, duration: 64000, delay: 16000 },
-  ];
-  for (const c of drifters) {
-    const cloud = scene.add.image(-160, c.y, TEXTURES.cloud).setDepth(-70).setScale(c.scale).setAlpha(0.88);
-    scene.tweens.add({
-      targets: cloud,
-      x: w + 160,
-      duration: c.duration,
-      delay: c.delay,
-      repeat: -1,
-      ease: "Linear",
-    });
-  }
-}
-
 // A whale (CC0 Pirate Bomb) surfacing in the deep sea, breaching now and then.
 function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.34;
+  const swimY = horizon + sea * 0.18;
   const whale = scene.add
     .sprite(-140, swimY, "whale-idle")
     .setDepth(-62)
-    .setScale(1.0 * s)
+    .setScale(0.7 * s)
     .setAlpha(0.82)
     .setFlipX(true)
     .play("whale-idle");
@@ -763,7 +499,7 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
   // Gentle breach: rises out of the swell and sinks back, on a slow loop.
   scene.tweens.add({
     targets: whale,
-    y: swimY - sea * 0.12,
+    y: swimY - sea * 0.04,
     duration: 4200,
     yoyo: true,
     repeat: -1,
@@ -775,17 +511,17 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.52;
+  const swimY = horizon + sea * 0.28;
   const kraken = scene.add
     .sprite(-260, swimY, "kraken-idle")
     .setDepth(-63)
-    .setScale(0.55 * s)
-    .setAlpha(0.78)
+    .setScale(0.3 * s)
+    .setAlpha(0.8)
     .play("kraken-idle");
   scene.tweens.add({ targets: kraken, x: w + 260, duration: 52000, delay: 9000, repeat: -1, ease: "Linear" });
   scene.tweens.add({
     targets: kraken,
-    y: swimY - sea * 0.14,
+    y: swimY - sea * 0.05,
     duration: 5200,
     yoyo: true,
     repeat: -1,
@@ -797,18 +533,18 @@ function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
 function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
-  const swimY = horizon + sea * 0.44;
+  const swimY = horizon + sea * 0.14;
   const shark = scene.add
     .sprite(-200, swimY, "shark-idle")
     .setDepth(-61)
-    .setScale(0.34 * s)
+    .setScale(0.22 * s)
     .setAlpha(0.85)
     .setFlipX(true)
     .play("shark-idle");
   scene.tweens.add({ targets: shark, x: w + 200, duration: 29000, delay: 20000, repeat: -1, ease: "Linear" });
   scene.tweens.add({
     targets: shark,
-    y: swimY - sea * 0.06,
+    y: swimY - sea * 0.03,
     duration: 2600,
     yoyo: true,
     repeat: -1,
@@ -820,8 +556,8 @@ function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
   const { w, h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.18, scale: 0.62 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.4, scale: 0.48 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.1, scale: 0.42 * s, duration: 42000, delay: 0, rightward: true },
+    { y: horizon + sea * 0.22, scale: 0.32 * s, duration: 56000, delay: 7000, rightward: false },
   ];
   for (const ship of ships) {
     const fromX = ship.rightward ? -180 : w + 180;

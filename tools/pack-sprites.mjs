@@ -56,6 +56,11 @@ const SHIP_SHEETS = {
   "ship-victory": { url: "assets/pirate/ship-victory.png", frameWidth: 137, frameHeight: 168, frames: 4, fps: 6, repeat: -1 },
 };
 
+// Animated tropical-beach background (6-frame surf loop). Lives in assets/ root.
+const BEACH_SHEETS = {
+  "beach-wave": { url: "assets/beach-wave.png", frameWidth: 248, frameHeight: 246, frames: 6, fps: 6, repeat: -1 },
+};
+
 // character -> { dir, cell:[w,h], anims:{ name:[subdir, fps, repeat] }, recolor? }
 const CHARS = {
   bald: {
@@ -117,7 +122,7 @@ function packStrip(files, outName, recolor) {
   return { w, h, count: frames.length };
 }
 
-const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS } };
+const manifest = { sheets: { ...CAPTAIN_SHEETS, ...MONSTER_SHEETS, ...SHIP_SHEETS, ...BEACH_SHEETS } };
 
 for (const [char, cfg] of Object.entries(CHARS)) {
   for (const [anim, [sub, fps, repeat]] of Object.entries(cfg.anims)) {
