@@ -70,6 +70,12 @@ const OBJECTS = {
   "bomb-explode": ["7-Objects/1-BOMB/3-Explotion", 18, 0],
   "cannon-idle": ["7-Objects/16-Enemy-Cannon/1-Idle", 6, -1],
   "cannon-attack": ["7-Objects/16-Enemy-Cannon/2-Attack", 18, 0],
+  heart: ["7-Objects/17-Heart/1-Idle", 12, -1],
+};
+
+// single 64x64 tiles cropped from a tileset atlas: [file, col, row, size]
+const TILES = {
+  "deck-plank": ["8-Tile-Sets/Tile-Sets (64-64).png", 4, 2, 64],
 };
 
 function frameFiles(dir) {
@@ -117,15 +123,26 @@ for (const [key, [sub, fps, repeat]] of Object.entries(OBJECTS)) {
 // single-image props (no animation)
 const PROPS = {
   "pirate-barrel": "7-Objects/12-Other Objects/Barrel.png",
+  "pirate-bottle": "7-Objects/12-Other Objects/Green Bottle.png",
   "bomb-off": "7-Objects/1-BOMB/1-Bomb Off/1.png",
   cannonball: "7-Objects/16-Enemy-Cannon/3-Cannon Ball/1.png",
 };
+
 manifest.props = {};
 for (const [key, rel] of Object.entries(PROPS)) {
   const img = PNG.sync.read(readFileSync(join(SRC, rel)));
   writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(img));
   manifest.props[key] = { url: `assets/pirate/${key}.png`, width: img.width, height: img.height };
   console.log(`${key}: prop ${img.width}x${img.height}`);
+}
+
+for (const [key, [rel, col, row, size]] of Object.entries(TILES)) {
+  const img = PNG.sync.read(readFileSync(join(SRC, rel)));
+  const tile = new PNG({ width: size, height: size });
+  PNG.bitblt(img, tile, col * size, row * size, size, size, 0, 0);
+  writeFileSync(join(OUT_DIR, `${key}.png`), PNG.sync.write(tile));
+  manifest.props[key] = { url: `assets/pirate/${key}.png`, width: size, height: size };
+  console.log(`${key}: tile ${size}x${size}`);
 }
 
 mkdirSync(resolve("src/sprites"), { recursive: true });
