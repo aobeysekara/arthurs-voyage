@@ -372,18 +372,42 @@ export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, heigh
 }
 
 // A whale (CC0 Pirate Bomb) surfacing in the deep sea, breaching now and then.
+// Drift an object left-to-right across only the central sea (never reaching the
+// framing palms at the edges), fading in and out at the path ends. Loops.
+function driftAcrossCentre(
+  scene: Phaser.Scene,
+  obj: Phaser.GameObjects.Sprite,
+  L: Layout,
+  baseAlpha: number,
+  duration: number,
+  delay: number,
+): void {
+  obj.x = L.w * 0.22;
+  obj.setAlpha(0);
+  scene.tweens.add({ targets: obj, x: L.w * 0.78, duration, delay, repeat: -1, ease: "Linear" });
+  scene.tweens.add({
+    targets: obj,
+    alpha: { from: 0, to: baseAlpha },
+    duration: duration * 0.22,
+    delay,
+    hold: duration * 0.56,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
+}
+
 function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, h, s } = L;
+  const { h, s } = L;
   const sea = h - horizon;
   const swimY = horizon + sea * 0.15;
   const whale = scene.add
-    .sprite(-140, swimY, "whale-idle")
+    .sprite(0, swimY, "whale-idle")
     .setDepth(-62)
     .setScale(0.5 * s)
-    .setAlpha(0.82)
     .setFlipX(true)
     .play("whale-idle");
-  scene.tweens.add({ targets: whale, x: w + 140, duration: 38000, repeat: -1, ease: "Linear" });
+  driftAcrossCentre(scene, whale, L, 0.82, 38000, 0);
   // Gentle breach: rises out of the swell and sinks back, on a slow loop.
   scene.tweens.add({
     targets: whale,
@@ -397,16 +421,15 @@ function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
 
 // A kraken (crisp pixel art, big native frames) lurking deep, surfacing slowly.
 function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, h, s } = L;
+  const { h, s } = L;
   const sea = h - horizon;
   const swimY = horizon + sea * 0.24;
   const kraken = scene.add
-    .sprite(-260, swimY, "kraken-idle")
+    .sprite(0, swimY, "kraken-idle")
     .setDepth(-63)
     .setScale(0.22 * s)
-    .setAlpha(0.8)
     .play("kraken-idle");
-  scene.tweens.add({ targets: kraken, x: w + 260, duration: 52000, delay: 9000, repeat: -1, ease: "Linear" });
+  driftAcrossCentre(scene, kraken, L, 0.8, 52000, 9000);
   scene.tweens.add({
     targets: kraken,
     y: swimY - sea * 0.02,
@@ -419,17 +442,16 @@ function spawnKraken(scene: Phaser.Scene, L: Layout, horizon: number): void {
 
 // A shark cruising the mid-sea. Its art faces left, so flip it to swim rightward.
 function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, h, s } = L;
+  const { h, s } = L;
   const sea = h - horizon;
   const swimY = horizon + sea * 0.12;
   const shark = scene.add
-    .sprite(-200, swimY, "shark-idle")
+    .sprite(0, swimY, "shark-idle")
     .setDepth(-61)
     .setScale(0.16 * s)
-    .setAlpha(0.85)
     .setFlipX(true)
     .play("shark-idle");
-  scene.tweens.add({ targets: shark, x: w + 200, duration: 29000, delay: 20000, repeat: -1, ease: "Linear" });
+  driftAcrossCentre(scene, shark, L, 0.85, 29000, 20000);
   scene.tweens.add({
     targets: shark,
     y: swimY - sea * 0.02,
@@ -441,23 +463,19 @@ function spawnShark(scene: Phaser.Scene, L: Layout, horizon: number): void {
 }
 
 function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
-  const { w, h, s } = L;
+  const { h, s } = L;
   const sea = h - horizon;
   const ships = [
-    { y: horizon + sea * 0.14, scale: 0.3 * s, duration: 42000, delay: 0, rightward: true },
-    { y: horizon + sea * 0.24, scale: 0.24 * s, duration: 56000, delay: 7000, rightward: false },
+    { y: horizon + sea * 0.14, scale: 0.3 * s, duration: 42000, delay: 0 },
+    { y: horizon + sea * 0.24, scale: 0.24 * s, duration: 56000, delay: 7000 },
   ];
   for (const ship of ships) {
-    const fromX = ship.rightward ? -180 : w + 180;
-    const toX = ship.rightward ? w + 180 : -180;
     const img = scene.add
-      .sprite(fromX, ship.y, "ship-sailing")
+      .sprite(0, ship.y, "ship-sailing")
       .setDepth(-60)
       .setScale(ship.scale)
-      .setAlpha(0.95)
-      .setFlipX(!ship.rightward)
       .play("ship-sailing");
-    scene.tweens.add({ targets: img, x: toX, duration: ship.duration, delay: ship.delay, repeat: -1, ease: "Linear" });
+    driftAcrossCentre(scene, img, L, 0.95, ship.duration, ship.delay);
     scene.tweens.add({ targets: img, y: ship.y - 5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     scene.tweens.add({
       targets: img,
