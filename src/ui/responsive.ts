@@ -40,9 +40,12 @@ export function computeLayout(scene: Phaser.Scene): Layout {
   const ins = readSafeInsets();
   // A small uniform margin so nothing hugs the very edge.
   const m = Math.round(Math.min(w, h) * 0.03);
-  const left = ins.left + m;
+  // Use a symmetric horizontal inset (the notch/Dynamic Island sits on one side
+  // in landscape, and can be either side) so content stays centred and clear of it.
+  const insX = Math.max(ins.left, ins.right);
+  const left = insX + m;
   const top = ins.top + m;
-  const right = w - ins.right - m;
+  const right = w - insX - m;
   const bottom = h - ins.bottom - m;
   const safeW = Math.max(1, right - left);
   const safeH = Math.max(1, bottom - top);

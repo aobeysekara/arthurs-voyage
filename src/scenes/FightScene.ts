@@ -17,6 +17,7 @@ export class FightScene extends SeaScene {
   private banner!: Phaser.GameObjects.Text;
   private timerText!: Phaser.GameObjects.Text;
   private barW = 0;
+  private barInset = 0;
   private barY = 0;
   private p1x = 0;
   private p2x = 0;
@@ -66,12 +67,13 @@ export class FightScene extends SeaScene {
     this.p1 = new Fighter(this, this.p1x, groundY, TEXTURES.fighterA, 1, cfg);
     this.p2 = new Fighter(this, this.p2x, groundY, TEXTURES.fighterB, -1, cfg);
 
-    // Health bars + names.
-    this.barW = L.safeW * 0.34;
+    // Health bars + names (kept clear of the back button on the left).
+    this.barInset = 78 * s;
+    this.barW = L.safeW * 0.3;
     this.barY = L.top + 22 * s;
     this.bars = this.add.graphics().setDepth(20);
-    pixelText(this, L.left + 60 * s + this.barW / 2, this.barY - 16 * s, this.twoPlayer ? "PLAYER 1" : "ARTHUR", 13 * s, "#e0d2aa");
-    pixelText(this, L.right - 60 * s - this.barW / 2, this.barY - 16 * s, this.twoPlayer ? "PLAYER 2" : "RIVAL", 13 * s, "#e0d2aa");
+    pixelText(this, L.left + this.barInset + this.barW / 2, this.barY - 16 * s, this.twoPlayer ? "PLAYER 1" : "ARTHUR", 13 * s, "#e0d2aa");
+    pixelText(this, L.right - this.barInset - this.barW / 2, this.barY - 16 * s, this.twoPlayer ? "PLAYER 2" : "RIVAL", 13 * s, "#e0d2aa");
     this.timerText = pixelText(this, L.cx, this.barY + 6 * s, "60", 26 * s, "#c8a24a");
     this.updateBars();
 
@@ -254,8 +256,8 @@ export class FightScene extends SeaScene {
   private updateBars(): void {
     const L = this.layout;
     this.bars.clear();
-    this.drawBar(L.left + 60 * L.s, this.barY - 10 * L.s, this.p1.health / 100, true);
-    this.drawBar(L.right - 60 * L.s - this.barW, this.barY - 10 * L.s, this.p2.health / 100, false);
+    this.drawBar(L.left + this.barInset, this.barY - 10 * L.s, this.p1.health / 100, true);
+    this.drawBar(L.right - this.barInset - this.barW, this.barY - 10 * L.s, this.p2.health / 100, false);
   }
 
   private drawBar(x: number, y: number, frac: number, fromLeft: boolean): void {
