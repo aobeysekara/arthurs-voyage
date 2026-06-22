@@ -38,6 +38,7 @@ export class GameScene extends SeaScene {
   private progressDots: Phaser.GameObjects.Image[] = [];
   private treasureText!: Phaser.GameObjects.Text;
   private hintButton!: Phaser.GameObjects.Container;
+  private hintHearts: Phaser.GameObjects.Sprite[] = [];
   private muteButton!: Phaser.GameObjects.Container;
 
   // Layout anchors (px), computed per build.
@@ -120,12 +121,27 @@ export class GameScene extends SeaScene {
       "#e0d2aa",
     );
 
+    // Foreground ship deck the spelling plays out on.
+    const deckTop = L.bottom - L.safeH * 0.22;
+    const deckH = L.h - deckTop;
+    this.add.tileSprite(L.cx, deckTop + deckH / 2, L.w, deckH, "deck-plank").setDepth(-20).setTileScale(0.85 * s);
+    this.add.rectangle(L.cx, deckTop, L.w, 4 * s, PALETTE.woodDark).setDepth(-19);
+    this.add.image(L.right - 64 * s, deckTop + 30 * s, "pirate-barrel").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
+    this.add.image(L.right - 104 * s, deckTop + 26 * s, "pirate-bottle").setOrigin(0.5, 1).setDepth(-18).setScale(1.1 * s);
+
     this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 0.82 * s);
     addParrot(this, L.left + 104 * s, L.bottom - L.safeH * 0.23 - 58 * s, 0.78 * s);
 
     iconButton(this, L.left + 40 * s, L.top + 34 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
     iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, TEXTURES.iconSpeaker, () => this.speakWord(), 58 * s);
-    this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, TEXTURES.iconTelescope, () => this.useHint(), 76 * s);
+    const hintY = L.cy - L.safeH * 0.02;
+    this.hintButton = iconButton(this, L.right - 42 * s, hintY, TEXTURES.iconTelescope, () => this.useHint(), 76 * s);
+    // Remaining hints shown as heart tokens under the spyglass.
+    this.hintHearts = [];
+    for (let i = 0; i < MAX_HINTS_PER_LEVEL; i++) {
+      const hx = L.right - 42 * s + (i - (MAX_HINTS_PER_LEVEL - 1) / 2) * 24 * s;
+      this.hintHearts.push(this.add.sprite(hx, hintY + 52 * s, "heart").setScale(1.2 * s).play("heart"));
+    }
     this.muteButton = iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
 
     this.startRound();
@@ -358,6 +374,11 @@ export class GameScene extends SeaScene {
     if (!tile) return;
     tile.highlight();
     this.hintsLeft -= 1;
+    const spent = this.hintHearts[this.hintsLeft];
+    if (spent) {
+      spent.stop();
+      this.tweens.add({ targets: spent, alpha: 0.2, scale: spent.scale * 0.8, duration: 260, ease: "Quad.easeOut" });
+    }
     if (this.hintsLeft <= 0) this.hintButton.setAlpha(0.35);
   }
 
