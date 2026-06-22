@@ -113,8 +113,8 @@ export class GameScene extends SeaScene {
       "#e0d2aa",
     );
 
-    this.arthur = new Arthur(this, L.left + L.safeW * 0.07, L.bottom - L.safeH * 0.16, 1.05 * s);
-    addParrot(this, L.left + L.safeW * 0.12, L.bottom - L.safeH * 0.3, 1.05 * s);
+    this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 0.82 * s);
+    addParrot(this, L.left + 104 * s, L.bottom - L.safeH * 0.23 - 58 * s, 0.78 * s);
 
     iconButton(this, L.left + 40 * s, L.top + 34 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
     iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, TEXTURES.iconSpeaker, () => this.speakWord(), 58 * s);
