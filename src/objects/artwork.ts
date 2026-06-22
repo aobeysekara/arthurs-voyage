@@ -655,6 +655,7 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   spawnIsland(scene, L, horizon);
   spawnClouds(scene, L, horizon);
   spawnShips(scene, L, horizon);
+  spawnWhale(scene, L, horizon);
   spawnGulls(scene, L, horizon);
   spawnBarrel(scene, L, horizon);
   spawnLeapingFish(scene, L, horizon);
@@ -804,6 +805,30 @@ function spawnClouds(scene: Phaser.Scene, L: Layout, horizon: number): void {
       ease: "Linear",
     });
   }
+}
+
+// A whale (CC0 Pirate Bomb) surfacing in the deep sea, breaching now and then.
+function spawnWhale(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, h, s } = L;
+  const sea = h - horizon;
+  const swimY = horizon + sea * 0.34;
+  const whale = scene.add
+    .sprite(-140, swimY, "whale-idle")
+    .setDepth(-62)
+    .setScale(1.0 * s)
+    .setAlpha(0.82)
+    .setFlipX(true)
+    .play("whale-idle");
+  scene.tweens.add({ targets: whale, x: w + 140, duration: 38000, repeat: -1, ease: "Linear" });
+  // Gentle breach: rises out of the swell and sinks back, on a slow loop.
+  scene.tweens.add({
+    targets: whale,
+    y: swimY - sea * 0.12,
+    duration: 4200,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.easeInOut",
+  });
 }
 
 function spawnShips(scene: Phaser.Scene, L: Layout, horizon: number): void {
