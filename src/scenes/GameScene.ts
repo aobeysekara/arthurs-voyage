@@ -24,6 +24,7 @@ export class GameScene extends SeaScene {
   private words: WordItem[] = [];
   private index = 0;
   private stars = 0;
+  private streak = 0;
   private hintsLeft = MAX_HINTS_PER_LEVEL;
   private locked = false;
 
@@ -63,6 +64,7 @@ export class GameScene extends SeaScene {
     this.index = 0;
     this.stars = 0;
     this.hintsLeft = MAX_HINTS_PER_LEVEL;
+    this.streak = 0;
     this.locked = false;
     this.progressDots = [];
 
@@ -239,22 +241,44 @@ export class GameScene extends SeaScene {
 
   private onCorrect(): void {
     this.locked = true;
+    this.streak += 1;
     this.banner.setText(UI_STRINGS.correct);
     this.banner.setColor("#7a9a52");
     this.arthur.cheer();
     this.stars += 1;
     this.progressDots[this.index]?.setAlpha(1);
-    coinBurst(this, this.stageCx, this.slotY);
-    const reward = COIN_REWARD[gameState.difficulty] ?? 1;
+    coinBurst(this, this.stageCx, this.slotY, 14 + Math.min(this.streak * 3, 18));
+    const base = COIN_REWARD[gameState.difficulty] ?? 1;
+    const bonus = this.streak >= 3 ? Math.floor(this.streak / 2) : 0;
+    const reward = base + bonus;
     this.flyCoins(reward, addTreasure(reward));
     this.celebrateWord(reward);
+    if (this.streak >= 2) this.showStreak(this.streak);
     success();
     if (!gameState.muted) speakCheer();
     this.time.delayedCall(1400, () => this.nextRound());
   }
 
+  // Escalating "N IN A ROW!" fanfare for consecutive correct words.
+  private showStreak(n: number): void {
+    const s = this.layout.s;
+    const size = Math.min((18 + n * 2) * s, 34 * s);
+    const t = goldText(this, this.stageCx, this.slotY - 84 * s, `${n} IN A ROW!`, size).setDepth(62);
+    t.setScale(0.3);
+    this.tweens.add({ targets: t, scale: 1, duration: 300, ease: "Back.easeOut" });
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      y: t.y - 44 * s,
+      delay: 720,
+      duration: 520,
+      onComplete: () => t.destroy(),
+    });
+  }
+
   private onWrong(): void {
     this.locked = true;
+    this.streak = 0;
     this.banner.setText(UI_STRINGS.tryAgain);
     this.banner.setColor("#a8483a");
     this.cameras.main.shake(220, 0.006);
