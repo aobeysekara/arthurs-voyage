@@ -22,6 +22,8 @@ export class FightScene extends SeaScene {
   private p1x = 0;
   private p2x = 0;
   private attackRange = 0;
+  private groundY = 0;
+  private deckProps: Phaser.GameObjects.Image[] = [];
 
   private intro = true;
   private over = false;
@@ -61,6 +63,9 @@ export class FightScene extends SeaScene {
     deck.fillRect(0, groundY, L.w, L.bottom - groundY + 20 * s);
     deck.fillStyle(PALETTE.wood, 1);
     deck.fillRect(0, groundY, L.w, 8 * s);
+
+    this.groundY = groundY;
+    this.addDeckProps(stageL, stageR, groundY, s);
 
     this.p1x = L.cx - L.safeW * 0.22;
     this.p2x = L.cx + L.safeW * 0.22;
@@ -130,6 +135,67 @@ export class FightScene extends SeaScene {
         if (this.timeLeft <= 0) this.endByTimeout();
       },
     });
+    // Stray bombs lob onto the deck and blow up for spectacle (no damage).
+    this.time.addEvent({
+      delay: 5200,
+      loop: true,
+      callback: () => {
+        if (!this.intro && !this.over) this.dropBomb();
+      },
+    });
+  }
+
+  private addDeckProps(stageL: number, stageR: number, groundY: number, s: number): void {
+    this.deckProps = [];
+    const place = (x: number, y: number, key: string, flip = false): void => {
+      this.deckProps.push(
+        this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(-5).setScale(1.4 * s).setFlipX(flip),
+      );
+    };
+    place(stageL + 34 * s, groundY, "pirate-barrel");
+    place(stageL + 72 * s, groundY, "pirate-bottle");
+    const tableX = stageR - 74 * s;
+    place(tableX - 46 * s, groundY, "pirate-chair");
+    place(tableX + 46 * s, groundY, "pirate-chair", true);
+    place(tableX, groundY, "pirate-table");
+    place(tableX, groundY - 42 * s, "pirate-skull");
+  }
+
+  // Rock the deck props (they rotate about their base on the planks).
+  private jiggleProps(intensity = 1): void {
+    for (const p of this.deckProps) {
+      this.tweens.killTweensOf(p);
+      p.angle = 0;
+      this.tweens.add({
+        targets: p,
+        angle: (Math.random() < 0.5 ? -1 : 1) * 5 * intensity,
+        duration: 70,
+        yoyo: true,
+        repeat: 1,
+        ease: "Sine.easeInOut",
+        onComplete: () => {
+          p.angle = 0;
+        },
+      });
+    }
+  }
+
+  private dropBomb(): void {
+    const s = this.layout.s;
+    const x = this.layout.left + this.layout.safeW * (0.18 + Math.random() * 0.64);
+    const bomb = this.add.sprite(x, this.groundY - 210 * s, "bomb-on").setOrigin(0.5, 1).setDepth(-3).setScale(s).play("bomb-on");
+    this.tweens.add({
+      targets: bomb,
+      y: this.groundY,
+      duration: 720,
+      ease: "Quad.easeIn",
+      onComplete: () => {
+        bomb.play("bomb-explode");
+        bomb.once("animationcomplete", () => bomb.destroy());
+        this.cameras.main.shake(150, 0.004);
+        this.jiggleProps(1);
+      },
+    });
   }
 
   private tryAttack(f: Fighter): void {
@@ -184,6 +250,7 @@ export class FightScene extends SeaScene {
     } else if (result === "hit") {
       this.spark(defender.sprite.x, defender.sprite.y - defender.sprite.displayHeight * 0.55, 0xe0c060);
       this.cameras.main.shake(130, 0.005);
+      this.jiggleProps(0.8);
       impact();
     }
     this.updateBars();
@@ -194,6 +261,12 @@ export class FightScene extends SeaScene {
     if (this.over) return;
     this.over = true;
     const L = this.layout;
+    // KO finisher: a bomb blast at the loser's feet.
+    const loser = winner === this.p1 ? this.p2 : this.p1;
+    const boom = this.add.sprite(loser.sprite.x, this.groundY, "bomb-explode").setOrigin(0.5, 1).setDepth(15).setScale(1.5 * L.s).play("bomb-explode");
+    boom.once("animationcomplete", () => boom.destroy());
+    this.cameras.main.shake(240, 0.008);
+    this.jiggleProps(1.6);
     this.banner.setText("K.O.");
     this.banner.setColor("#a8483a");
     this.popBanner();
