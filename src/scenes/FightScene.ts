@@ -82,13 +82,13 @@ export class FightScene extends SeaScene {
     // Controls.
     const btnY = L.bottom - L.safeH * 0.085;
     const bs = 82 * s;
-    iconButton(this, L.left + 34 * s, this.barY, "⬅", () => this.scene.start(SCENES.title), 52 * s);
-    holdButton(this, L.left + 64 * s, btnY, "⚔️", bs, () => this.tryAttack(this.p1));
-    this.block1 = holdButton(this, L.left + 64 * s + bs + 18 * s, btnY, "🛡️", bs);
+    iconButton(this, L.left + 34 * s, this.barY, TEXTURES.iconBack, () => this.transitionTo(SCENES.title), 52 * s);
+    holdButton(this, L.left + 64 * s, btnY, TEXTURES.iconSword, bs, () => this.tryAttack(this.p1));
+    this.block1 = holdButton(this, L.left + 64 * s + bs + 18 * s, btnY, TEXTURES.iconShield, bs);
 
     if (this.twoPlayer) {
-      this.block2 = holdButton(this, L.right - 64 * s - bs - 18 * s, btnY, "🛡️", bs);
-      holdButton(this, L.right - 64 * s, btnY, "⚔️", bs, () => this.tryAttack(this.p2));
+      this.block2 = holdButton(this, L.right - 64 * s - bs - 18 * s, btnY, TEXTURES.iconShield, bs);
+      holdButton(this, L.right - 64 * s, btnY, TEXTURES.iconSword, bs, () => this.tryAttack(this.p2));
     } else {
       pixelText(this, L.right - 90 * s, btnY, "CPU", 20 * s, "#e0d2aa");
     }
@@ -227,7 +227,7 @@ export class FightScene extends SeaScene {
     textButton(this, L.cx - 110 * s, L.cy + L.safeH * 0.16, "REMATCH", () =>
       this.scene.restart({ twoPlayer: this.twoPlayer }), { width: 200 * s, height: 70 * s, fontSize: 20 * s });
     textButton(this, L.cx + 110 * s, L.cy + L.safeH * 0.16, "BACK", () =>
-      this.scene.start(SCENES.title), { width: 200 * s, height: 70 * s, fontSize: 20 * s });
+      this.transitionTo(SCENES.title), { width: 200 * s, height: 70 * s, fontSize: 20 * s });
   }
 
   private popBanner(): void {

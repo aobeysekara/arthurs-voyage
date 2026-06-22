@@ -60,6 +60,14 @@ export const TEXTURES = {
   fighterA: "fighter-a",
   fighterB: "fighter-b",
   shark: "shark",
+  glow: "glow",
+  porthole: "porthole",
+  iconBack: "icon-back",
+  iconSpeaker: "icon-speaker",
+  iconMute: "icon-mute",
+  iconTelescope: "icon-telescope",
+  iconSword: "icon-sword",
+  iconShield: "icon-shield",
 } as const;
 
 export const SCENES = {

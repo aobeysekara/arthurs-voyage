@@ -275,6 +275,105 @@ function drawShip(g: Phaser.GameObjects.Graphics): void {
   for (let x = 40; x < 160; x += 18) px(x, 146, 9, 4, 0xece2cb);
 }
 
+function drawPorthole(g: Phaser.GameObjects.Graphics, size: number): void {
+  const r = size / 2;
+  g.fillStyle(PALETTE.goldDark, 1);
+  g.fillCircle(r, r, r);
+  g.fillStyle(PALETTE.gold, 1);
+  g.fillCircle(r, r, r - 4);
+  g.fillStyle(PALETTE.goldDark, 1);
+  g.fillCircle(r, r, r - 10);
+  g.fillStyle(0x12262c, 1);
+  g.fillCircle(r, r, r - 16);
+  // Rivets around the rim.
+  g.fillStyle(PALETTE.cream, 0.9);
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI * 2 * i) / 8;
+    g.fillCircle(r + Math.cos(a) * (r - 7), r + Math.sin(a) * (r - 7), 2.5);
+  }
+}
+
+function icon(
+  g: Phaser.GameObjects.Graphics,
+  key: keyof typeof TEXTURES_ICON,
+): void {
+  const c = PALETTE.cream;
+  const gold = PALETTE.gold;
+  const blade = 0xc9d1d3;
+  if (key === "iconBack") {
+    g.fillStyle(c, 1);
+    g.fillRect(5, 14, 4, 4);
+    g.fillRect(9, 10, 4, 4);
+    g.fillRect(9, 18, 4, 4);
+    g.fillRect(13, 6, 4, 4);
+    g.fillRect(13, 22, 4, 4);
+    g.fillRect(13, 13, 16, 6);
+  } else if (key === "iconSpeaker" || key === "iconMute") {
+    g.fillStyle(c, 1);
+    g.fillRect(5, 13, 5, 6);
+    g.fillTriangle(10, 16, 18, 8, 18, 24);
+    if (key === "iconSpeaker") {
+      g.fillStyle(c, 1);
+      g.fillRect(21, 14, 2, 4);
+      g.fillRect(24, 12, 2, 8);
+      g.fillRect(27, 10, 2, 12);
+    } else {
+      g.lineStyle(3, PALETTE.red, 1);
+      g.lineBetween(21, 10, 29, 22);
+      g.lineBetween(29, 10, 21, 22);
+    }
+  } else if (key === "iconTelescope") {
+    g.lineStyle(7, gold, 1);
+    g.lineBetween(7, 25, 23, 9);
+    g.fillStyle(PALETTE.goldDark, 1);
+    g.fillRect(21, 5, 8, 8);
+    g.fillStyle(c, 0.8);
+    g.fillRect(6, 22, 5, 5);
+  } else if (key === "iconSword") {
+    g.lineStyle(3, blade, 1);
+    g.lineBetween(7, 25, 25, 7);
+    g.lineBetween(25, 25, 7, 7);
+    g.fillStyle(gold, 1);
+    g.fillRect(4, 23, 6, 5);
+    g.fillRect(22, 23, 6, 5);
+  } else if (key === "iconShield") {
+    g.fillStyle(PALETTE.goldDark, 1);
+    g.fillPoints(toPointArray([6, 6, 26, 6, 26, 17, 16, 27, 6, 17]), true);
+    g.fillStyle(gold, 1);
+    g.fillPoints(toPointArray([9, 9, 23, 9, 23, 16, 16, 23, 9, 16]), true);
+    g.fillStyle(PALETTE.red, 1);
+    g.fillRect(14, 11, 4, 11);
+    g.fillRect(10, 14, 12, 4);
+  }
+}
+
+const TEXTURES_ICON = {
+  iconBack: 0,
+  iconSpeaker: 0,
+  iconMute: 0,
+  iconTelescope: 0,
+  iconSword: 0,
+  iconShield: 0,
+} as const;
+
+export function makeGlow(scene: Phaser.Scene): void {
+  if (scene.textures.exists(TEXTURES.glow)) return;
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, "rgba(255,240,200,0.9)");
+    grad.addColorStop(0.5, "rgba(255,225,150,0.35)");
+    grad.addColorStop(1, "rgba(255,225,150,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  scene.textures.addCanvas(TEXTURES.glow, canvas);
+}
+
 export function emojiTexture(scene: Phaser.Scene, emoji: string): string {
   const key = `emoji:${emoji}`;
   if (scene.textures.exists(key)) return key;
@@ -482,6 +581,14 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.fighterA, 120, 132, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
   make(TEXTURES.fighterB, 120, 132, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
   make(TEXTURES.shark, 72, 40, drawShark);
+  make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));
+  make(TEXTURES.iconBack, 34, 34, (g) => icon(g, "iconBack"));
+  make(TEXTURES.iconSpeaker, 34, 34, (g) => icon(g, "iconSpeaker"));
+  make(TEXTURES.iconMute, 34, 34, (g) => icon(g, "iconMute"));
+  make(TEXTURES.iconTelescope, 34, 34, (g) => icon(g, "iconTelescope"));
+  make(TEXTURES.iconSword, 34, 34, (g) => icon(g, "iconSword"));
+  make(TEXTURES.iconShield, 34, 34, (g) => icon(g, "iconShield"));
+  makeGlow(scene);
 }
 
 function mix(c1: number, c2: number, t: number): number {
@@ -547,10 +654,26 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   g.fillCircle(sunX, sunY, 44 * s);
 
   // Wave highlights.
-  g.fillStyle(PALETTE.white, 0.1);
+  g.fillStyle(PALETTE.white, 0.08);
   const waveGap = Math.max(16, (h - horizon) / 7);
   for (let i = 0; i < 6; i++) {
     g.fillRect(0, horizon + 12 + i * waveGap, w, Math.max(2, 3 * s));
+  }
+
+  // Twinkling water glints.
+  for (let i = 0; i < 14; i++) {
+    const gx = (i * 101 + 30) % w;
+    const gy = horizon + 18 + ((i * 57) % Math.max(20, h - horizon - 30));
+    const glint = scene.add.rectangle(gx, gy, 5, 2, 0xece2cb, 0.0).setDepth(-90);
+    scene.tweens.add({
+      targets: glint,
+      alpha: { from: 0, to: 0.55 },
+      duration: 800 + (i % 5) * 160,
+      delay: i * 170,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
   }
 
   spawnIsland(scene, L, horizon);

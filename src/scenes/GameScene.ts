@@ -14,7 +14,7 @@ import { addTreasure, gameState, getTreasure, recordStars } from "../state/gameS
 import { speak, speakCheer, speakTryAgain } from "../audio/speech";
 import { setMusicMuted } from "../audio/music";
 import { success } from "../native/feedback";
-import { iconButton, panel, pixelText, signboard } from "../ui/widgets";
+import { goldText, iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
 const COIN_REWARD: Record<string, number> = { easy: 1, medium: 2, hard: 3 };
@@ -76,6 +76,7 @@ export class GameScene extends SeaScene {
     pixelText(this, L.cx, L.top + 28 * s, LEVELS[gameState.difficulty].title, 22 * s, "#c8a24a");
     this.scoreX = L.right - 36 * s;
     this.scoreY = L.top + 34 * s;
+    this.add.image(this.scoreX, this.scoreY, TEXTURES.glow).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(60 * s, 60 * s);
     this.add.image(this.scoreX, this.scoreY, TEXTURES.coin).setDisplaySize(38 * s, 38 * s);
     this.treasureText = pixelText(this, this.scoreX - 28 * s, this.scoreY, `${getTreasure()}`, 24 * s, "#c8a24a");
     this.treasureText.setOrigin(1, 0.5);
@@ -91,7 +92,7 @@ export class GameScene extends SeaScene {
 
     this.pictureSize = Math.min(110 * s, L.safeH * 0.22);
     const py = L.top + L.safeH * 0.26;
-    panel(this, this.stageCx, py, this.pictureSize * 1.4, this.pictureSize * 1.4, 16);
+    this.add.image(this.stageCx, py, TEXTURES.porthole).setDisplaySize(this.pictureSize * 1.5, this.pictureSize * 1.5);
     this.picture = this.add
       .image(this.stageCx, py, emojiTexture(this, this.words[0].emoji))
       .setDisplaySize(this.pictureSize, this.pictureSize);
@@ -115,24 +116,24 @@ export class GameScene extends SeaScene {
     this.arthur = new Arthur(this, L.left + L.safeW * 0.07, L.bottom - L.safeH * 0.16, 1.05 * s);
     addParrot(this, L.left + L.safeW * 0.12, L.bottom - L.safeH * 0.3, 1.05 * s);
 
-    iconButton(this, L.left + 40 * s, L.top + 34 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
-    iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, "🔊", () => this.speakWord(), 58 * s);
-    this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, "🔭", () => this.useHint(), 76 * s);
+    iconButton(this, L.left + 40 * s, L.top + 34 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
+    iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, TEXTURES.iconSpeaker, () => this.speakWord(), 58 * s);
+    this.hintButton = iconButton(this, L.right - 42 * s, L.cy - L.safeH * 0.02, TEXTURES.iconTelescope, () => this.useHint(), 76 * s);
     this.muteButton = iconButton(this, L.right - 42 * s, L.cy + L.safeH * 0.2, this.muteIcon(), () => this.toggleMute(), 64 * s);
 
     this.startRound();
   }
 
   private muteIcon(): string {
-    return gameState.muted ? "🔇" : "🔊";
+    return gameState.muted ? TEXTURES.iconMute : TEXTURES.iconSpeaker;
   }
 
   private toggleMute(): void {
     gameState.muted = !gameState.muted;
     setMusicMuted(gameState.muted);
     // Update the icon in place; restarting would re-roll the words and reset progress.
-    const label = this.muteButton.getAt(this.muteButton.length - 1) as Phaser.GameObjects.Text;
-    label.setText(this.muteIcon());
+    const label = this.muteButton.getAt(this.muteButton.length - 1) as Phaser.GameObjects.Image;
+    label.setTexture(this.muteIcon());
   }
 
   private speakWord(): void {
@@ -240,6 +241,7 @@ export class GameScene extends SeaScene {
     coinBurst(this, this.stageCx, this.slotY);
     const reward = COIN_REWARD[gameState.difficulty] ?? 1;
     this.flyCoins(reward, addTreasure(reward));
+    this.celebrateWord(reward);
     success();
     if (!gameState.muted) speakCheer();
     this.time.delayedCall(1400, () => this.nextRound());
@@ -266,6 +268,34 @@ export class GameScene extends SeaScene {
       this.banner.setText(UI_STRINGS.spellTheWord);
       this.banner.setColor("#e0d2aa");
       this.locked = false;
+    });
+  }
+
+  private celebrateWord(reward: number): void {
+    const s = this.layout.s;
+    const pop = goldText(this, this.stageCx, this.slotY - 30 * s, `+${reward}`, 30 * s).setDepth(60);
+    this.tweens.add({
+      targets: pop,
+      y: pop.y - 55 * s,
+      alpha: 0,
+      duration: 950,
+      ease: "Cubic.easeOut",
+      onComplete: () => pop.destroy(),
+    });
+    // Left-to-right sparkle sweep across the solved word.
+    this.slots.forEach((slot, i) => {
+      this.time.delayedCall(i * 90, () => {
+        const star = this.add.image(slot.x, this.slotY, TEXTURES.star).setScale(0.2).setDepth(55);
+        this.tweens.add({
+          targets: star,
+          scale: 0.85,
+          alpha: 0,
+          angle: 90,
+          duration: 460,
+          ease: "Cubic.easeOut",
+          onComplete: () => star.destroy(),
+        });
+      });
     });
   }
 
@@ -305,7 +335,7 @@ export class GameScene extends SeaScene {
     this.index += 1;
     if (this.index >= this.words.length) {
       recordStars(gameState.language, gameState.difficulty, this.stars);
-      this.scene.start(SCENES.reward, { stars: this.stars, total: this.words.length });
+      this.transitionTo(SCENES.reward, { stars: this.stars, total: this.words.length });
       return;
     }
     this.startRound();

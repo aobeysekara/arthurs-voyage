@@ -15,9 +15,16 @@ export abstract class SeaScene extends Phaser.Scene {
     buildBackground(this, this.layout);
     this.buildContent();
     addScanlines(this, this.layout);
+    this.cameras.main.fadeIn(280, 8, 14, 16);
 
     this.scale.on("resize", this.handleResize, this);
     this.events.once("shutdown", () => this.scale.off("resize", this.handleResize, this));
+  }
+
+  // Fade out, then start the next scene (which fades back in).
+  protected transitionTo(key: string, data?: object): void {
+    this.cameras.main.fadeOut(200, 8, 14, 16);
+    this.cameras.main.once("camerafadeoutcomplete", () => this.scene.start(key, data));
   }
 
   private handleResize(): void {

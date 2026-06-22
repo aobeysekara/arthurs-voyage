@@ -82,8 +82,8 @@ export class LoadingScene extends SeaScene {
       },
     });
 
-    this.time.delayedCall(DURATION + 250, () => this.scene.start(SCENES.title));
-    this.input.once("pointerdown", () => this.scene.start(SCENES.title));
+    this.time.delayedCall(DURATION + 250, () => this.transitionTo(SCENES.title));
+    this.input.once("pointerdown", () => this.transitionTo(SCENES.title));
   }
 
   private spark(x: number, y: number): void {

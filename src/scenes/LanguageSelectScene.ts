@@ -1,8 +1,8 @@
-import { SCENES } from "../config";
+import { SCENES, TEXTURES } from "../config";
 import { LANGUAGE_ORDER, LANGUAGES, UI_STRINGS } from "../i18n/languages";
 import { gameState } from "../state/gameState";
 import { SeaScene } from "./SeaScene";
-import { iconButton, panel, pixelText, textButton } from "../ui/widgets";
+import { goldText, iconButton, panel, pixelText, textButton } from "../ui/widgets";
 import { speak } from "../audio/speech";
 
 export class LanguageSelectScene extends SeaScene {
@@ -12,7 +12,7 @@ export class LanguageSelectScene extends SeaScene {
 
   protected buildContent(): void {
     const L = this.layout;
-    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLanguage, Math.min(L.safeW / 22, 30 * L.s), "#c8a24a");
+    goldText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLanguage, Math.min(L.safeW / 22, 30 * L.s));
 
     const colW = L.safeW / 3;
     LANGUAGE_ORDER.forEach((code, i) => {
@@ -24,10 +24,10 @@ export class LanguageSelectScene extends SeaScene {
       textButton(this, x, L.cy + L.safeH * 0.18, lang.label, () => {
         gameState.language = code;
         if (!gameState.muted) speak(lang.label, code);
-        this.scene.start(SCENES.level);
+        this.transitionTo(SCENES.level);
       }, { width: cardW * 0.86, height: 78 * L.s, fontSize: 22 * L.s });
     });
 
-    iconButton(this, L.left + 40 * L.s, L.top + 36 * L.s, "⬅", () => this.scene.start(SCENES.title), 70 * L.s);
+    iconButton(this, L.left + 40 * L.s, L.top + 36 * L.s, TEXTURES.iconBack, () => this.transitionTo(SCENES.title), 70 * L.s);
   }
 }

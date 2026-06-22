@@ -3,7 +3,7 @@ import { UI_STRINGS } from "../i18n/languages";
 import { LEVELS, LEVEL_ORDER } from "../data/words";
 import { gameState, getStars } from "../state/gameState";
 import { SeaScene } from "./SeaScene";
-import { iconButton, panel, pixelText, textButton } from "../ui/widgets";
+import { goldText, iconButton, panel, pixelText, textButton } from "../ui/widgets";
 
 export class LevelSelectScene extends SeaScene {
   constructor() {
@@ -12,7 +12,7 @@ export class LevelSelectScene extends SeaScene {
 
   protected buildContent(): void {
     const L = this.layout;
-    pixelText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLevel, Math.min(L.safeW / 22, 30 * L.s), "#c8a24a");
+    goldText(this, L.cx, L.top + L.safeH * 0.1, UI_STRINGS.chooseLevel, Math.min(L.safeW / 22, 30 * L.s));
 
     const colW = L.safeW / 3;
     LEVEL_ORDER.forEach((difficulty, i) => {
@@ -35,10 +35,10 @@ export class LevelSelectScene extends SeaScene {
 
       textButton(this, x, L.cy + L.safeH * 0.24, level.title, () => {
         gameState.difficulty = difficulty;
-        this.scene.start(SCENES.game);
+        this.transitionTo(SCENES.game);
       }, { width: cardW * 0.86, height: 76 * L.s, fontSize: 22 * L.s });
     });
 
-    iconButton(this, L.left + 40 * L.s, L.top + 36 * L.s, "⬅", () => this.scene.start(SCENES.language), 70 * L.s);
+    iconButton(this, L.left + 40 * L.s, L.top + 36 * L.s, TEXTURES.iconBack, () => this.transitionTo(SCENES.language), 70 * L.s);
   }
 }

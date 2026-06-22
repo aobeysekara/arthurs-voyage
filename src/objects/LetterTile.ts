@@ -96,7 +96,18 @@ export class LetterTile extends Phaser.GameObjects.Container {
       y,
       duration: 220,
       ease: "Back.easeOut",
-      onComplete,
+      onComplete: () => {
+        // A little "thunk" squash on landing.
+        this.scene.tweens.add({
+          targets: this,
+          scaleY: this.restScale * 0.82,
+          scaleX: this.restScale * 1.12,
+          duration: 90,
+          yoyo: true,
+          ease: "Quad.easeOut",
+        });
+        onComplete?.();
+      },
     });
   }
 }

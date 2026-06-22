@@ -22,6 +22,33 @@ export function pixelText(
   return label;
 }
 
+// Pixel text with a vertical gold gradient fill and dark outline — for titles and banners.
+export function goldText(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  text: string,
+  size: number,
+): Phaser.GameObjects.Text {
+  const label = scene.add.text(x, y, text, {
+    fontFamily: FONT_FAMILY,
+    fontSize: `${Math.round(size)}px`,
+    color: "#ffe9a8",
+    align: "center",
+    stroke: COLOURS_CSS.black,
+    strokeThickness: Math.max(3, Math.round(size / 6)),
+  });
+  label.setOrigin(0.5);
+  const grad = label.context.createLinearGradient(0, 0, 0, label.height);
+  grad.addColorStop(0, "#ffe9a8");
+  grad.addColorStop(0.5, "#e0b94e");
+  grad.addColorStop(0.5, "#cf9a2e");
+  grad.addColorStop(1, "#8a6c2c");
+  label.setFill(grad);
+  label.setShadow(0, Math.max(2, Math.round(size / 10)), "#00000066", 0, false, true);
+  return label;
+}
+
 export function panel(
   scene: Phaser.Scene,
   x: number,
@@ -60,6 +87,14 @@ export function signboard(
   return g;
 }
 
+function iconGlyph(scene: Phaser.Scene, icon: string, size: number): Phaser.GameObjects.GameObject {
+  if (scene.textures.exists(icon)) {
+    return scene.add.image(0, 0, icon).setDisplaySize(size * 0.58, size * 0.58);
+  }
+  const label = scene.add.text(0, 0, icon, { fontFamily: FONT_FAMILY, fontSize: `${Math.round(size * 0.44)}px` });
+  return label.setOrigin(0.5);
+}
+
 export function iconButton(
   scene: Phaser.Scene,
   x: number,
@@ -70,8 +105,7 @@ export function iconButton(
 ): Phaser.GameObjects.Container {
   const shadow = scene.add.circle(0, size * 0.06, size / 2, 0x000000, 0.28);
   const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
-  const label = scene.add.text(0, 0, icon, { fontFamily: FONT_FAMILY, fontSize: `${Math.round(size * 0.44)}px` });
-  label.setOrigin(0.5);
+  const label = iconGlyph(scene, icon, size);
   const container = scene.add.container(x, y, [shadow, image, label]);
   container.setSize(size, size);
   // Container hit areas are offset by the display origin, so the centre is at (size/2, size/2).
@@ -104,8 +138,7 @@ export function holdButton(
   onPress?: () => void,
 ): HoldButton {
   const image = scene.add.image(0, 0, TEXTURES.woodButton).setDisplaySize(size, size);
-  const label = scene.add.text(0, 0, icon, { fontFamily: FONT_FAMILY, fontSize: `${Math.round(size * 0.44)}px` });
-  label.setOrigin(0.5);
+  const label = iconGlyph(scene, icon, size);
   const container = scene.add.container(x, y, [image, label]);
   container.setSize(size, size);
   container.setInteractive({

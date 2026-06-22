@@ -3,7 +3,7 @@ import { UI_STRINGS } from "../i18n/languages";
 import { addParrot, coinBurst } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { SeaScene } from "./SeaScene";
-import { iconButton, pixelText, signboard, textButton } from "../ui/widgets";
+import { goldText, iconButton, pixelText, signboard, textButton } from "../ui/widgets";
 
 interface RewardData {
   stars: number;
@@ -27,7 +27,7 @@ export class RewardScene extends SeaScene {
     const data = this.rewardData;
 
     signboard(this, L.cx, L.top + L.safeH * 0.12, L.safeW * 0.6, 70 * s);
-    pixelText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16), "#c8a24a");
+    goldText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16));
 
     const chestX = L.cx - L.safeW * 0.16;
     const chestY = L.cy - L.safeH * 0.04;
@@ -61,10 +61,10 @@ export class RewardScene extends SeaScene {
 
     const btnW = Math.min(280 * s, L.safeW * 0.4);
     textButton(this, L.cx - btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.playAgain, () =>
-      this.scene.start(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s });
+      this.transitionTo(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s });
     textButton(this, L.cx + btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.back, () =>
-      this.scene.start(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s });
+      this.transitionTo(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s });
 
-    iconButton(this, L.left + 40 * s, L.top + 36 * s, "⬅", () => this.scene.start(SCENES.level), 66 * s);
+    iconButton(this, L.left + 40 * s, L.top + 36 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
   }
 }
