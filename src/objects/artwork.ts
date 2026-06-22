@@ -345,33 +345,106 @@ function drawIsland(g: Phaser.GameObjects.Graphics): void {
 }
 
 const PARROT_PAL: Record<string, number> = {
+  O: 0x1a1209, // outline
   r: 0xb0483a, // body red
+  d: 0x8a3327, // body shadow
+  h: 0xc75f4e, // body highlight
   u: 0x2e6da4, // wing blue
-  y: 0xc8a24a, // beak gold
-  O: 0x20180f, // eye
+  b: 0x1f4f7a, // wing shadow
+  y: 0xe0b23a, // beak gold
   W: 0xece2cb, // eye white
-  G: 0x8a6c2c, // feet
+  G: 0x4ea24e, // tail green
+  f: 0x8a6c2c, // feet
 };
-// 12 x 14 grid (cell 4 = 48 x 56), facing left.
-const PARROT_ROWS = [
-  "....rrrr....",
-  "...rrrrrr...",
-  "..yyrWOrrr..",
-  "...rrrrrrr..",
-  "...ruuurrr..",
-  "..rruuuurr..",
-  "..rruuuurr..",
-  "..rrruurrr..",
-  "...rrrrrr...",
-  "...rrrrr....",
-  "....uuu.....",
-  "....uuu.....",
-  "...G...G....",
-  "...G...G....",
+// 14 x 16 grid (cell 4 = 56 x 64), facing left. Two frames for a wing flap.
+const PARROT_A = [
+  ".....OOOO.....",
+  "....OhhhrO....",
+  "...OhrrrrrO...",
+  "..OhrrWOrrO...",
+  ".yyOrrWOrrrO..",
+  ".yyOrrrrrruuO.",
+  "..OrrrrrruubO.",
+  "..OrrhrrruubO.",
+  "..OdrrrrruubO.",
+  "...OdrrrrubO..",
+  "...OddrrrbO.GG",
+  "....OddrrO.GG.",
+  "....OdddO.G...",
+  ".....OOO......",
+  "....f.f.......",
+  "...ff.ff......",
+];
+const PARROT_B = [
+  ".....OOOO...bb",
+  "....OhhhrO.bbu",
+  "...OhrrrrrObuu",
+  "..OhrrWOrrOuuu",
+  ".yyOrrWOrruuO.",
+  ".yyOrrrrruuO..",
+  "..OrrrrrruO...",
+  "..OrrhrrrrO...",
+  "..OdrrrrrO.GG.",
+  "...OdrrrrO.GG.",
+  "...OddrrrO.G..",
+  "....OddrrO....",
+  "....OdddO.....",
+  ".....OOO......",
+  "....f.f.......",
+  "...ff.ff......",
 ];
 
-function drawParrot(g: Phaser.GameObjects.Graphics): void {
-  drawPixels(g, PARROT_ROWS, PARROT_PAL, 4);
+function drawParrot(g: Phaser.GameObjects.Graphics, rows: string[]): void {
+  drawPixels(g, rows, PARROT_PAL, 4);
+}
+
+// A cutlass held pointing down at Arthur's side.
+function drawHeldSword(g: Phaser.GameObjects.Graphics): void {
+  const O = 0x1a1209;
+  const steel = 0xc4ccd2;
+  const steelHi = 0xeef2f5;
+  const gold = 0xc8a24a;
+  const goldD = 0x8a6c2c;
+  const grip = 0x5a3a22;
+  g.fillStyle(O, 1);
+  g.fillRect(5, 0, 5, 16); // grip block
+  g.fillStyle(grip, 1);
+  g.fillRect(6, 2, 3, 12);
+  g.fillStyle(gold, 1);
+  g.fillRect(5, 0, 5, 2); // pommel
+  g.fillStyle(O, 1);
+  g.fillRect(1, 15, 13, 5); // crossguard outline
+  g.fillStyle(gold, 1);
+  g.fillRect(2, 16, 11, 3);
+  g.fillStyle(goldD, 1);
+  g.fillRect(2, 18, 11, 1);
+  g.fillStyle(O, 1);
+  g.fillTriangle(4, 20, 11, 20, 7, 46); // blade outline
+  g.fillStyle(steel, 1);
+  g.fillTriangle(5, 21, 10, 21, 7, 44);
+  g.fillStyle(steelHi, 1);
+  g.fillRect(6, 22, 1, 19); // edge highlight
+}
+
+// A brass spyglass.
+function drawHeldScope(g: Phaser.GameObjects.Graphics): void {
+  const O = 0x1a1209;
+  const brass = 0xc89a3a;
+  const brassD = 0x8a6420;
+  const lens = 0xbfe0ea;
+  g.fillStyle(O, 1);
+  g.fillRect(0, 1, 36, 11); // body outline
+  g.fillStyle(brassD, 1);
+  g.fillRect(1, 2, 34, 9);
+  g.fillStyle(brass, 1);
+  g.fillRect(1, 3, 34, 4); // highlight band
+  g.fillStyle(O, 1);
+  g.fillRect(11, 1, 2, 11); // ring
+  g.fillRect(23, 1, 2, 11); // ring
+  g.fillStyle(lens, 1);
+  g.fillRect(33, 3, 3, 7); // objective lens
+  g.fillStyle(brassD, 1);
+  g.fillRect(0, 3, 2, 6); // eyepiece
 }
 
 function drawFish(g: Phaser.GameObjects.Graphics): void {
@@ -463,7 +536,10 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.cloud, 144, 66, drawCloud);
   make(TEXTURES.gull, 30, 16, drawGull);
   make(TEXTURES.island, 170, 110, drawIsland);
-  make(TEXTURES.parrot, 48, 56, drawParrot);
+  make(TEXTURES.parrot, 56, 64, (g) => drawParrot(g, PARROT_A));
+  make(TEXTURES.parrotFlap, 56, 64, (g) => drawParrot(g, PARROT_B));
+  make(TEXTURES.heldSword, 14, 46, drawHeldSword);
+  make(TEXTURES.heldScope, 36, 12, drawHeldScope);
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);
@@ -863,6 +939,12 @@ export function addParrot(
   scale = 1.1,
 ): Phaser.GameObjects.Image {
   const parrot = scene.add.image(x, y, TEXTURES.parrot).setScale(scale);
+  // Flap the wings by alternating the two frames.
+  scene.time.addEvent({
+    delay: 260,
+    loop: true,
+    callback: () => parrot.setTexture(parrot.texture.key === TEXTURES.parrot ? TEXTURES.parrotFlap : TEXTURES.parrot),
+  });
   scene.tweens.add({
     targets: parrot,
     y: y - 6,
