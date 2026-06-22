@@ -58,10 +58,23 @@ export function panel(
   radius = 18,
 ): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
-  g.fillStyle(PALETTE.black, 0.32);
-  g.fillRoundedRect(x - w / 2, y - h / 2, w, h, radius);
-  g.lineStyle(3, PALETTE.gold, 0.55);
-  g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, radius);
+  const hw = w / 2;
+  const hh = h / 2;
+  g.fillStyle(PALETTE.woodDark, 0.92);
+  g.fillRoundedRect(x - hw, y - hh, w, h, radius);
+  g.fillStyle(PALETTE.black, 0.34);
+  g.fillRoundedRect(x - hw + 5, y - hh + 5, w - 10, h - 10, radius - 3);
+  g.lineStyle(2, PALETTE.gold, 0.6);
+  g.strokeRoundedRect(x - hw + 5, y - hh + 5, w - 10, h - 10, radius - 3);
+  // Brass rivets in the corners.
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      g.fillStyle(PALETTE.gold, 1);
+      g.fillCircle(x + sx * (hw - 14), y + sy * (hh - 14), 3);
+      g.fillStyle(PALETTE.goldDark, 1);
+      g.fillCircle(x + sx * (hw - 14), y + sy * (hh - 14), 1.3);
+    }
+  }
   return g;
 }
 
@@ -177,17 +190,30 @@ export function textButton(
   const r = Math.min(18, height / 2.4);
 
   const g = scene.add.graphics();
+  const hw = width / 2;
+  const hh = height / 2;
   g.fillStyle(PALETTE.black, 0.3);
-  g.fillRoundedRect(-width / 2, -height / 2 + 6, width, height, r);
+  g.fillRoundedRect(-hw, -hh + 6, width, height, r);
   g.fillStyle(PALETTE.goldDark, 1);
-  g.fillRoundedRect(-width / 2, -height / 2, width, height, r);
+  g.fillRoundedRect(-hw, -hh, width, height, r);
   g.fillStyle(PALETTE.red, 1);
-  g.fillRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, r - 3);
-  // Glossy top highlight.
+  g.fillRoundedRect(-hw + 5, -hh + 5, width - 10, height - 10, r - 3);
+  // Bottom bevel (darker) then glossy top highlight.
+  g.fillStyle(0x7e3128, 1);
+  g.fillRoundedRect(-hw + 5, hh - 14, width - 10, 9, r - 3);
   g.fillStyle(PALETTE.white, 0.14);
-  g.fillRoundedRect(-width / 2 + 9, -height / 2 + 9, width - 18, height * 0.34, r - 4);
+  g.fillRoundedRect(-hw + 9, -hh + 9, width - 18, height * 0.34, r - 4);
   g.lineStyle(3, PALETTE.gold, 1);
-  g.strokeRoundedRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 10, r - 3);
+  g.strokeRoundedRect(-hw + 5, -hh + 5, width - 10, height - 10, r - 3);
+  // Brass rivets in the corners.
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      g.fillStyle(PALETTE.gold, 1);
+      g.fillCircle(sx * (hw - 14), sy * (hh - 12), 3.2);
+      g.fillStyle(PALETTE.goldDark, 1);
+      g.fillCircle(sx * (hw - 14), sy * (hh - 12), 1.4);
+    }
+  }
 
   const label = pixelText(scene, 0, 0, text, fontSize, COLOURS_CSS.gold);
 

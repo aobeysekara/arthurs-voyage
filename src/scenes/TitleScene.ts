@@ -48,7 +48,7 @@ export class TitleScene extends SeaScene {
       height: 88 * L.s,
       fontSize: 30 * L.s,
     });
-    textButton(this, L.cx + 150 * L.s, btnY, "⚔ DUEL", () => this.transitionTo(SCENES.fight), {
+    textButton(this, L.cx + 150 * L.s, btnY, "DUEL", () => this.transitionTo(SCENES.fight), {
       width: 250 * L.s,
       height: 88 * L.s,
       fontSize: 26 * L.s,

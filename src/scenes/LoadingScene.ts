@@ -82,6 +82,18 @@ export class LoadingScene extends SeaScene {
       },
     });
 
+    // CRT power-on flash: a bright line snaps open vertically, then fades.
+    const flash = this.add.rectangle(L.cx, L.cy, L.w, L.h, 0xeaf2ff, 1).setDepth(2000);
+    flash.setScale(1, 0.015);
+    this.tweens.add({
+      targets: flash,
+      scaleY: 1,
+      duration: 260,
+      ease: "Quad.easeOut",
+      onComplete: () =>
+        this.tweens.add({ targets: flash, alpha: 0, duration: 240, onComplete: () => flash.destroy() }),
+    });
+
     this.time.delayedCall(DURATION + 250, () => this.transitionTo(SCENES.title));
     this.input.once("pointerdown", () => this.transitionTo(SCENES.title));
   }
