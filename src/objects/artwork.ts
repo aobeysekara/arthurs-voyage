@@ -327,8 +327,11 @@ export function buildTextures(scene: Phaser.Scene): void {
 }
 
 function addBg(scene: Phaser.Scene, L: Layout, key: string): Phaser.GameObjects.Sprite {
+  // Stretch to fill the window: the beach is near-square but screens are wide, so
+  // cover-fit would crop the sky/sand off. The scene is horizontal sky/sea/sand
+  // bands, so the sideways stretch is barely visible and nothing gets clipped.
   const bg = scene.add.sprite(L.cx, L.cy, key).setDepth(-100).play(key);
-  bg.setScale(Math.max(L.w / bg.width, L.h / bg.height));
+  bg.setDisplaySize(L.w, L.h);
   return bg;
 }
 
