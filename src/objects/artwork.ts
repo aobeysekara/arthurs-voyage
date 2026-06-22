@@ -2,9 +2,6 @@ import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
 
-export const ARTHUR_W = 112;
-export const ARTHUR_H = 154;
-
 // Render a pixel-map (array of equal-length rows) as crisp pixel-art cells.
 function drawPixels(
   g: Phaser.GameObjects.Graphics,
@@ -21,49 +18,6 @@ function drawPixels(
       g.fillRect(x * cell, y * cell, cell, cell);
     }
   }
-}
-
-const ARTHUR_PAL: Record<string, number> = {
-  O: 0x20180f, // outline / eyes
-  H: 0x2a1d10, // hat
-  G: 0xc8a24a, // gold
-  W: 0xece2cb, // skull white
-  S: 0xe7b483, // skin
-  D: 0xcf9a6a, // skin shadow
-  R: 0xb0483a, // coat
-  B: 0x3a2716, // belt / boots
-  N: 0x33405a, // trousers
-  L: 0xc9d1d3, // sword blade
-};
-
-// 16 x 22 grid (cell 7 = 112 x 154).
-const ARTHUR_ROWS = [
-  "....HHHHHHHH....",
-  "...HHHHHHHHHH...",
-  "...HHHWWWWHHH...",
-  "...HHWWOOWWHH...",
-  "..GGGGGGGGGGGG..",
-  "....SSSSSSSS....",
-  "...SSSSSSSSSS...",
-  "...SSOOSSSOSS...",
-  "...SSSSSSSSSS...",
-  "....SDDDDDDS....",
-  "...RRRRRRRRRR...",
-  "..RRRRRGGRRRRR..",
-  "..RRRRRRRRRRRR..",
-  "..SRRRRRRRRRRS..",
-  "..RRRRRRRRRRRRG.",
-  "..BBBBBBBBBBBBL.",
-  "...RRRRRRRRRR.L.",
-  "....NNNNNNNN.L..",
-  "....NNN.NNN.....",
-  "....NNN.NNN.....",
-  "...BBBB.BBBB....",
-  "...BBBB.BBBB....",
-];
-
-function drawArthur(g: Phaser.GameObjects.Graphics): void {
-  drawPixels(g, ARTHUR_ROWS, ARTHUR_PAL, 7);
 }
 
 function drawTile(g: Phaser.GameObjects.Graphics, size: number): void {
@@ -459,46 +413,6 @@ function drawFlag(g: Phaser.GameObjects.Graphics): void {
   g.lineBetween(35, 25, 15, 33);
 }
 
-// 15 x 22 grid (cell 7 = 105 x 154), facing right, sword raised.
-const FIGHTER_ROWS = [
-  ".........L.....",
-  ".........L.....",
-  ".........L.....",
-  ".........L.....",
-  "...VVVVV.G.....",
-  "..VVVVVVVSS....",
-  "..VSSSSSSS.....",
-  "..SSOOSSSO.....",
-  "..SSSSSSSS.....",
-  "...DDDDDD......",
-  "..RRRRRRRR.....",
-  "..RRGRRGRR.....",
-  "..RRRRRRRR.....",
-  "..SRRRRRRS.....",
-  "..GGGGGGGG.....",
-  "..RRRRRRRR.....",
-  "...RRRRRR......",
-  "...NNNNNN......",
-  "...NN.NN.......",
-  "...NN.NN.......",
-  "..BBB.BBB......",
-  "..BBB.BBB......",
-];
-
-function drawFighter(g: Phaser.GameObjects.Graphics, coat: number, bandana: number): void {
-  drawPixels(g, FIGHTER_ROWS, {
-    R: coat,
-    V: bandana,
-    S: 0xe7b483,
-    D: 0xcf9a6a,
-    O: 0x20180f,
-    N: 0x33405a,
-    B: 0x3a2716,
-    L: 0xc9d1d3,
-    G: 0xc8a24a,
-  }, 7);
-}
-
 // Tileable foam crest (repeats every 96px) for scrolling water layers.
 function drawFoam(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0xece2cb, 0.85);
@@ -537,7 +451,6 @@ export function buildTextures(scene: Phaser.Scene): void {
     g.destroy();
   };
 
-  make(TEXTURES.arthur, ARTHUR_W, ARTHUR_H, drawArthur);
   make(TEXTURES.tile, 96, 96, (g) => drawTile(g, 96));
   make(TEXTURES.slot, 88, 88, (g) => drawSlot(g, 88));
   make(TEXTURES.woodButton, 88, 88, (g) => drawWoodButton(g, 88));
@@ -553,8 +466,6 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.fish, 44, 26, drawFish);
   make(TEXTURES.barrel, 40, 52, drawBarrel);
   make(TEXTURES.flag, 50, 34, drawFlag);
-  make(TEXTURES.fighterA, 105, 154, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
-  make(TEXTURES.fighterB, 105, 154, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
   make(TEXTURES.shark, 72, 40, drawShark);
   make(TEXTURES.foam, 96, 28, drawFoam);
   make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));

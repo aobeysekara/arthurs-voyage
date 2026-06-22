@@ -28,16 +28,13 @@ class PreviewScene extends Phaser.Scene {
       this.add.text(x, y, t, { fontFamily: "Arial", fontSize: "14px", color: "#ffe08a" });
     };
 
-    // Hero: Arthur big on the left.
-    const arthur = this.add.image(230, 360, TEXTURES.arthur).setScale(4);
-    arthur.setOrigin(0.5);
-    label(20, 40, "ARTHUR (4x)");
+    // Hero: animated Arthur (Captain) big on the left.
+    this.add.sprite(230, 360, "captain-idle").setScale(4).play("captain-idle");
+    label(20, 40, "ARTHUR (captain, 4x)");
 
-    // Everything else in a grid on the right.
+    // Remaining code-drawn art in a grid on the right.
     const keys: string[] = [
       TEXTURES.shark,
-      TEXTURES.fighterA,
-      TEXTURES.fighterB,
       TEXTURES.parrot,
       TEXTURES.chest,
       TEXTURES.chestOpen,

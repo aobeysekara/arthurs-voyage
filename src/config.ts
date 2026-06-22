@@ -38,16 +38,12 @@ export const WORDS_PER_LEVEL = 8;
 export const MAX_HINTS_PER_LEVEL = 3;
 
 export const TEXTURES = {
-  arthur: "arthur",
-  arthurCheer: "arthur-cheer",
   tile: "tile",
   slot: "slot",
   chest: "chest",
   chestOpen: "chest-open",
   star: "star",
   coin: "coin",
-  speaker: "speaker",
-  telescope: "telescope",
   woodButton: "wood-button",
   ship: "ship",
   cloud: "cloud",
@@ -57,8 +53,6 @@ export const TEXTURES = {
   fish: "fish",
   barrel: "barrel",
   flag: "flag",
-  fighterA: "fighter-a",
-  fighterB: "fighter-b",
   shark: "shark",
   glow: "glow",
   porthole: "porthole",
