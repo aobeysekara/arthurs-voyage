@@ -8,6 +8,10 @@ export class Arthur extends Phaser.GameObjects.Image {
     super(scene, x, y, TEXTURES.arthur);
     scene.add.existing(this);
     this.setScale(scale);
+    // Soft contact shadow at his feet (stays on the ground while he bobs).
+    scene.add
+      .ellipse(x, y + this.displayHeight * 0.46, this.displayWidth * 0.62, 14 * scale, 0x000000, 0.22)
+      .setDepth(this.depth - 1);
     this.bob = scene.tweens.add({
       targets: this,
       y: y - 8,
