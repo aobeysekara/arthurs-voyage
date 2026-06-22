@@ -515,29 +515,50 @@ function posterise(
   }
 }
 
-export function buildBackground(scene: Phaser.Scene, L: Layout): void {
+export interface Mood {
+  skyTop: number;
+  skyBottom: number;
+  seaTop: number;
+  seaBottom: number;
+  sun: number; // sun or moon disc
+  stars: boolean;
+  rain: boolean;
+  lightning: boolean;
+}
+
+// Per-level time-of-day moods. `dusk` reproduces the original look.
+export const MOODS: Record<string, Mood> = {
+  dusk: { skyTop: 0x2e3b51, skyBottom: 0x6a7486, seaTop: 0x356b6b, seaBottom: 0x1d3538, sun: 0xcdb783, stars: true, rain: false, lightning: false },
+  day: { skyTop: 0x4a86c4, skyBottom: 0xa6d4ec, seaTop: 0x2f8fa0, seaBottom: 0x16555f, sun: 0xfff0b4, stars: false, rain: false, lightning: false },
+  sunset: { skyTop: 0x4a2f63, skyBottom: 0xe0915a, seaTop: 0x8a5f54, seaBottom: 0x2c2336, sun: 0xffcf72, stars: true, rain: false, lightning: false },
+  storm: { skyTop: 0x161d2b, skyBottom: 0x3a4257, seaTop: 0x274550, seaBottom: 0x101f24, sun: 0x8b94a6, stars: true, rain: true, lightning: true },
+};
+
+export function buildBackground(scene: Phaser.Scene, L: Layout, mood: Mood = MOODS.dusk): void {
   const { w, h, s } = L;
   const horizon = Math.round(h * 0.52);
   const cell = 5;
 
   const g = scene.add.graphics().setDepth(-100);
-  posterise(g, 0, horizon, mix(PALETTE.skyTop, 0x232c40, 0.5), PALETTE.skyBottom, 5, w, cell);
-  posterise(g, horizon, h - horizon, PALETTE.seaTop, PALETTE.seaBottom, 5, w, cell);
+  posterise(g, 0, horizon, mood.skyTop, mood.skyBottom, 5, w, cell);
+  posterise(g, horizon, h - horizon, mood.seaTop, mood.seaBottom, 5, w, cell);
 
   // Pixel starfield in the upper sky.
-  g.fillStyle(PALETTE.cream, 0.7);
-  for (let i = 0; i < 26; i++) {
-    const sx = (i * 137 + 40) % w;
-    const sy = ((i * 89 + 30) % Math.floor(horizon * 0.6));
-    g.fillRect(sx, sy, 3, 3);
+  if (mood.stars) {
+    g.fillStyle(PALETTE.cream, 0.7);
+    for (let i = 0; i < 26; i++) {
+      const sx = (i * 137 + 40) % w;
+      const sy = (i * 89 + 30) % Math.floor(horizon * 0.6);
+      g.fillRect(sx, sy, 3, 3);
+    }
   }
 
-  // Sun, near the top-left.
+  // Sun or moon, near the top-left.
   const sunX = L.left + 50 * s;
   const sunY = horizon * 0.42;
-  g.fillStyle(PALETTE.sun, 0.22);
+  g.fillStyle(mood.sun, 0.22);
   g.fillCircle(sunX, sunY, 64 * s);
-  g.fillStyle(PALETTE.sun, 1);
+  g.fillStyle(mood.sun, 1);
   g.fillCircle(sunX, sunY, 44 * s);
 
   // Wave highlights.
@@ -571,6 +592,45 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   spawnBarrel(scene, L, horizon);
   spawnLeapingFish(scene, L, horizon);
   spawnWater(scene, L, horizon);
+  if (mood.rain) spawnRain(scene, L);
+  if (mood.lightning) spawnLightning(scene, L);
+}
+
+// Slanted rain streaks falling continuously across the screen.
+function spawnRain(scene: Phaser.Scene, L: Layout): void {
+  const { w, h } = L;
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 53) % w;
+    const len = 14 + (i % 3) * 6;
+    const drop = scene.add.line(0, 0, x, -len, x - 7, 0, 0xbfd0dd, 0.35).setOrigin(0, 0).setDepth(-30);
+    const fall = (): void => {
+      drop.y = -len;
+      drop.x = 0;
+      scene.tweens.add({
+        targets: drop,
+        y: h + len,
+        x: -40,
+        duration: 620 + (i % 5) * 80,
+        ease: "Linear",
+        onComplete: fall,
+      });
+    };
+    scene.time.delayedCall((i * 37) % 900, fall);
+  }
+}
+
+// Occasional lightning flash, with a brief sky-brightening.
+function spawnLightning(scene: Phaser.Scene, L: Layout): void {
+  const flash = scene.add.rectangle(L.cx, L.cy, L.w, L.h, 0xdfe7f4, 0).setDepth(960);
+  const strike = (): void => {
+    scene.tweens.add({
+      targets: flash,
+      alpha: { from: 0.55, to: 0 },
+      duration: 220,
+      ease: "Quad.easeOut",
+    });
+  };
+  scene.time.addEvent({ delay: 6000, loop: true, startAt: 3000, callback: strike });
 }
 
 // Scrolling foam layers: a slow far line and a faster near band (parallax depth).

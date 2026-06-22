@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { addScanlines, buildBackground } from "../objects/artwork";
+import { addScanlines, buildBackground, MOODS, type Mood } from "../objects/artwork";
 import { computeLayout, type Layout } from "../ui/responsive";
 
 export abstract class SeaScene extends Phaser.Scene {
@@ -7,12 +7,17 @@ export abstract class SeaScene extends Phaser.Scene {
   private builtW = 0;
   private builtH = 0;
 
+  // Scenes override to set their time-of-day; defaults to the dusk look.
+  protected getMood(): Mood {
+    return MOODS.dusk;
+  }
+
   create(): void {
     this.layout = computeLayout(this);
     this.builtW = this.scale.width;
     this.builtH = this.scale.height;
 
-    buildBackground(this, this.layout);
+    buildBackground(this, this.layout, this.getMood());
     this.buildContent();
     addScanlines(this, this.layout);
     this.cameras.main.fadeIn(280, 8, 14, 16);

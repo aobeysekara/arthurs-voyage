@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { SCENES } from "../config";
 import { buildTextures } from "../objects/artwork";
 import { loadPirate, registerPirateAnims } from "../sprites/pirate";
+import { gameState } from "../state/gameState";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -16,7 +17,9 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     buildTextures(this);
     registerPirateAnims(this);
-    const jump = import.meta.env.DEV ? new URLSearchParams(location.search).get("scene") : null;
-    this.scene.start(jump || SCENES.loading);
+    const params = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
+    const diff = params?.get("diff");
+    if (diff === "easy" || diff === "medium" || diff === "hard") gameState.difficulty = diff;
+    this.scene.start(params?.get("scene") || SCENES.loading);
   }
 }

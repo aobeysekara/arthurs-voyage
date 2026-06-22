@@ -5,7 +5,7 @@ import type { WordItem } from "../data/words";
 import { LEVELS, wordFor } from "../data/words";
 import { distractorLetters, lettersFor, selectWords } from "../core/words";
 import { shuffle } from "../core/shuffle";
-import { addParrot, coinBurst, emojiTexture } from "../objects/artwork";
+import { addParrot, coinBurst, emojiTexture, MOODS, type Mood } from "../objects/artwork";
 import { Arthur } from "../objects/Arthur";
 import { LetterTile } from "../objects/LetterTile";
 import { WordSlot } from "../objects/WordSlot";
@@ -18,6 +18,7 @@ import { goldText, iconButton, pixelText, signboard } from "../ui/widgets";
 
 const DISTRACTORS: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
 const COIN_REWARD: Record<string, number> = { easy: 1, medium: 2, hard: 3 };
+const MOOD_FOR_LEVEL: Record<string, Mood> = { easy: MOODS.day, medium: MOODS.sunset, hard: MOODS.storm };
 
 export class GameScene extends SeaScene {
   private words: WordItem[] = [];
@@ -49,6 +50,10 @@ export class GameScene extends SeaScene {
 
   constructor() {
     super(SCENES.game);
+  }
+
+  protected getMood(): Mood {
+    return MOOD_FOR_LEVEL[gameState.difficulty] ?? MOODS.dusk;
   }
 
   protected buildContent(): void {
