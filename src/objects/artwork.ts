@@ -533,6 +533,15 @@ function drawFighter(g: Phaser.GameObjects.Graphics, coat: number, bandana: numb
   g.fillRect(52, 55, 9, 2); // mouth
 }
 
+// Tileable foam crest (repeats every 96px) for scrolling water layers.
+function drawFoam(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(0xece2cb, 0.85);
+  g.fillRect(0, 6, 96, 5);
+  for (const x of [16, 48, 80]) g.fillCircle(x, 8, 7);
+  g.fillStyle(0xece2cb, 0.16);
+  g.fillRect(0, 11, 96, 17);
+}
+
 function drawShark(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0x687a82, 1);
   g.fillTriangle(2, 20, 16, 8, 16, 32); // tail
@@ -581,6 +590,7 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.fighterA, 120, 132, (g) => drawFighter(g, PALETTE.red, PALETTE.red));
   make(TEXTURES.fighterB, 120, 132, (g) => drawFighter(g, 0x3f7d6e, 0x6a9a52));
   make(TEXTURES.shark, 72, 40, drawShark);
+  make(TEXTURES.foam, 96, 28, drawFoam);
   make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));
   make(TEXTURES.iconBack, 34, 34, (g) => icon(g, "iconBack"));
   make(TEXTURES.iconSpeaker, 34, 34, (g) => icon(g, "iconSpeaker"));
@@ -682,6 +692,24 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   spawnGulls(scene, L, horizon);
   spawnBarrel(scene, L, horizon);
   spawnLeapingFish(scene, L, horizon);
+  spawnWater(scene, L, horizon);
+}
+
+// Scrolling foam layers: a slow far line and a faster near band (parallax depth).
+function spawnWater(scene: Phaser.Scene, L: Layout, horizon: number): void {
+  const { w, h, s } = L;
+  const far = scene.add
+    .tileSprite(w / 2, horizon + (h - horizon) * 0.4, w, 28 * 0.7 * s, TEXTURES.foam)
+    .setDepth(-66)
+    .setTileScale(0.7 * s)
+    .setAlpha(0.4);
+  scene.tweens.add({ targets: far, tilePositionX: "-=96", duration: 7000, repeat: -1 });
+  const near = scene.add
+    .tileSprite(w / 2, h - 14 * s, w, 28 * s, TEXTURES.foam)
+    .setDepth(-44)
+    .setTileScale(s)
+    .setAlpha(0.85);
+  scene.tweens.add({ targets: near, tilePositionX: "+=96", duration: 2600, repeat: -1 });
 }
 
 function spawnBarrel(scene: Phaser.Scene, L: Layout, horizon: number): void {

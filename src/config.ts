@@ -62,6 +62,7 @@ export const TEXTURES = {
   shark: "shark",
   glow: "glow",
   porthole: "porthole",
+  foam: "foam",
   iconBack: "icon-back",
   iconSpeaker: "icon-speaker",
   iconMute: "icon-mute",
