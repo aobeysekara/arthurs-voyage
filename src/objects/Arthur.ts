@@ -1,20 +1,24 @@
 import Phaser from "phaser";
-import { TEXTURES } from "../config";
 
-export class Arthur extends Phaser.GameObjects.Image {
+// Arthur is the Pixel Frog "Captain" sprite (CC0). The frame is 80x72; the old
+// hand-drawn sprite was ~150 tall, so we scale up to keep call-site sizing.
+const HEIGHT_SCALE = 1.9;
+
+export class Arthur extends Phaser.GameObjects.Sprite {
   private bob: Phaser.Tweens.Tween;
 
   constructor(scene: Phaser.Scene, x: number, y: number, scale = 1) {
-    super(scene, x, y, TEXTURES.arthur);
+    super(scene, x, y, "captain-idle");
     scene.add.existing(this);
-    this.setScale(scale);
-    // Soft contact shadow at his feet (stays on the ground while he bobs).
+    this.setScale(scale * HEIGHT_SCALE);
+    this.play("captain-idle");
+    // Soft contact shadow at his feet (stays put while he bobs).
     scene.add
-      .ellipse(x, y + this.displayHeight * 0.46, this.displayWidth * 0.62, 14 * scale, 0x000000, 0.22)
+      .ellipse(x, y + this.displayHeight * 0.4, this.displayWidth * 0.46, 12 * scale, 0x000000, 0.22)
       .setDepth(this.depth - 1);
     this.bob = scene.tweens.add({
       targets: this,
-      y: y - 8,
+      y: y - 6,
       duration: 1100,
       yoyo: true,
       repeat: -1,
@@ -24,18 +28,18 @@ export class Arthur extends Phaser.GameObjects.Image {
 
   cheer(): void {
     this.bob.pause();
+    this.play("captain-attack");
+    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      this.play("captain-idle");
+      this.bob.resume();
+    });
     this.scene.tweens.add({
       targets: this,
-      y: this.y - 40,
-      angle: { from: -6, to: 6 },
-      duration: 220,
+      y: this.y - 36,
+      duration: 240,
       yoyo: true,
-      repeat: 2,
+      repeat: 1,
       ease: "Quad.easeOut",
-      onComplete: () => {
-        this.angle = 0;
-        this.bob.resume();
-      },
     });
   }
 }
