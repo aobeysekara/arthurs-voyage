@@ -125,7 +125,7 @@ export class GameScene extends SeaScene {
     // Flickering candle for constant ambient motion.
     this.add.sprite(L.left + 150 * s, deckTop + 4 * s, "candle").setOrigin(0.5, 1).setDepth(-17).setScale(1.2 * s).play("candle");
 
-    this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 0.82 * s);
+    this.arthur = new Arthur(this, L.left + 66 * s, L.bottom - L.safeH * 0.23, 1.0 * s);
 
     iconButton(this, L.left + 40 * s, L.top + 34 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
     iconButton(this, this.stageCx + this.pictureSize * 0.8 + 36 * s, L.top + L.safeH * 0.26, TEXTURES.iconSpeaker, () => this.speakWord(), 58 * s);
