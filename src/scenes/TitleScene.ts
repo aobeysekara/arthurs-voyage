@@ -13,6 +13,11 @@ export class TitleScene extends SeaScene {
     super(SCENES.title);
   }
 
+  protected buildBackdrop(): void {
+    const L = this.layout;
+    this.add.image(L.cx, L.cy, TEXTURES.beachHero).setDepth(-100).setDisplaySize(L.w, L.h);
+  }
+
   protected buildContent(): void {
     const L = this.layout;
     const titleSize = Math.min(L.safeW / 16, 58 * L.s);
@@ -46,11 +51,13 @@ export class TitleScene extends SeaScene {
       width: 250 * L.s,
       height: 88 * L.s,
       fontSize: 30 * L.s,
+      icon: TEXTURES.iconPlay,
     });
     textButton(this, L.cx + 150 * L.s, btnY, "DUEL", () => this.transitionTo(SCENES.fight), {
       width: 250 * L.s,
       height: 88 * L.s,
       fontSize: 26 * L.s,
+      icon: TEXTURES.iconSword,
     });
 
     const blink = pixelText(this, L.cx, btnY - L.safeH * 0.16, "★ PUSH START ★", 15 * L.s, "#e0d2aa");

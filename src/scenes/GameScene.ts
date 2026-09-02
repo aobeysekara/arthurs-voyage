@@ -255,6 +255,7 @@ export class GameScene extends SeaScene {
     this.streak += 1;
     this.banner.setText(UI_STRINGS.correct);
     this.banner.setColor("#7a9a52");
+    this.stampFeedback(TEXTURES.iconCheck, 1300);
     this.arthur.cheer();
     this.stars += 1;
     this.progressDots[this.index]?.setAlpha(1);
@@ -292,6 +293,7 @@ export class GameScene extends SeaScene {
     this.streak = 0;
     this.banner.setText(UI_STRINGS.tryAgain);
     this.banner.setColor("#a8483a");
+    this.stampFeedback(TEXTURES.iconWrong, 680);
     this.cameras.main.shake(220, 0.006);
     if (!gameState.muted) speakTryAgain();
     this.slots.forEach((slot) => {
@@ -310,6 +312,13 @@ export class GameScene extends SeaScene {
       this.banner.setColor("#e0d2aa");
       this.locked = false;
     });
+  }
+
+  private stampFeedback(key: string, lifetime: number): void {
+    const s = this.layout.s;
+    const stamp = this.add.image(this.picture.x, this.picture.y, key).setDepth(60).setScale(0.2).setAlpha(0);
+    this.tweens.add({ targets: stamp, scale: 1.5 * s, alpha: 1, duration: 240, ease: "Back.easeOut" });
+    this.tweens.add({ targets: stamp, alpha: 0, delay: lifetime - 260, duration: 260, onComplete: () => stamp.destroy() });
   }
 
   private celebrateWord(reward: number): void {

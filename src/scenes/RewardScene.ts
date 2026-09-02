@@ -73,9 +73,9 @@ export class RewardScene extends SeaScene {
 
     const btnW = Math.min(280 * s, L.safeW * 0.4);
     textButton(this, L.cx - btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.playAgain, () =>
-      this.transitionTo(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s });
+      this.transitionTo(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s, icon: TEXTURES.iconReplay });
     textButton(this, L.cx + btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.back, () =>
-      this.transitionTo(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s });
+      this.transitionTo(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s, icon: TEXTURES.iconHome });
 
     iconButton(this, L.left + 40 * s, L.top + 36 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
   }

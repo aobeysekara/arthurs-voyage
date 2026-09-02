@@ -421,6 +421,11 @@
       "width": 1400,
       "height": 646
     },
+    "beach-hero": {
+      "url": "assets/beach-hero.png",
+      "width": 1536,
+      "height": 556
+    },
     "deck": {
       "url": "assets/deck.png",
       "width": 1846,

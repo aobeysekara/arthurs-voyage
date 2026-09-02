@@ -60,6 +60,7 @@ const SHIP_SHEETS = {
 // and the duel deck strip. Auto-loaded as images by pirate.ts.
 const SCENE_PROPS = {
   beach: { url: "assets/beach.png", width: 1400, height: 646 },
+  "beach-hero": { url: "assets/beach-hero.png", width: 1536, height: 556 },
   deck: { url: "assets/deck.png", width: 1846, height: 354 },
 };
 

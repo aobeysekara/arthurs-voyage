@@ -2,24 +2,6 @@ import Phaser from "phaser";
 import { PALETTE, TEXTURES } from "../config";
 import type { Layout } from "../ui/responsive";
 
-function starPoints(cx: number, cy: number, outer: number, inner: number): number[] {
-  const points: number[] = [];
-  for (let i = 0; i < 10; i++) {
-    const radius = i % 2 === 0 ? outer : inner;
-    const angle = (Math.PI / 5) * i - Math.PI / 2;
-    points.push(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
-  }
-  return points;
-}
-
-function drawStar(g: Phaser.GameObjects.Graphics, size: number): void {
-  const c = size / 2;
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillPoints(toPointArray(starPoints(c, c, c - 2, (c - 2) * 0.45)), true);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillPoints(toPointArray(starPoints(c, c, c - 6, (c - 6) * 0.45)), true);
-}
-
 function toPointArray(flat: number[]): Phaser.Geom.Point[] {
   const points: Phaser.Geom.Point[] = [];
   for (let i = 0; i < flat.length; i += 2) {
@@ -210,7 +192,6 @@ export function buildTextures(scene: Phaser.Scene): void {
     g.destroy();
   };
 
-  make(TEXTURES.star, 64, 64, (g) => drawStar(g, 64));
   make(TEXTURES.coin, 44, 44, (g) => drawCoin(g, 44));
   make(TEXTURES.cloud, 144, 66, drawCloud);
   make(TEXTURES.gull, 30, 16, drawGull);

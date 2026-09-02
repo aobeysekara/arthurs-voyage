@@ -40,7 +40,7 @@ export const MAX_HINTS_PER_LEVEL = 3;
 export const TEXTURES = {
   tile: "tile",
   slot: "slot",
-  star: "star",
+  star: "icon-star",
   coin: "coin",
   woodButton: "wood-button",
   cloud: "cloud",
@@ -59,6 +59,12 @@ export const TEXTURES = {
   iconTelescope: "icon-telescope",
   iconSword: "icon-sword",
   iconShield: "icon-shield",
+  iconCheck: "icon-check",
+  iconWrong: "icon-wrong",
+  iconPlay: "icon-play",
+  iconReplay: "icon-replay",
+  iconHome: "icon-home",
+  beachHero: "beach-hero",
 } as const;
 
 export const SCENES = {

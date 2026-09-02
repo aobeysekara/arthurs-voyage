@@ -184,7 +184,7 @@ export function textButton(
   y: number,
   text: string,
   onClick: () => void,
-  options: { width?: number; height?: number; fontSize?: number } = {},
+  options: { width?: number; height?: number; fontSize?: number; icon?: string } = {},
 ): Phaser.GameObjects.Container {
   const width = options.width ?? 320;
   const height = options.height ?? 84;
@@ -192,8 +192,17 @@ export function textButton(
 
   const image = scene.add.image(0, 0, "wood-button").setDisplaySize(width, height);
   const label = pixelText(scene, 0, 0, text, fontSize, COLOURS_CSS.gold);
+  const parts: Phaser.GameObjects.GameObject[] = [image, label];
+  if (options.icon) {
+    const iconSize = height * 0.42;
+    const gap = iconSize * 0.35;
+    const icon = scene.add.image(0, 0, options.icon).setDisplaySize(iconSize, iconSize);
+    icon.setX(-(label.width + gap + iconSize) / 2 + iconSize / 2);
+    label.setX((iconSize + gap) / 2);
+    parts.push(icon);
+  }
 
-  const container = scene.add.container(x, y, [image, label]);
+  const container = scene.add.container(x, y, parts);
   container.setSize(width, height);
   // Top-left hit-area coords (Phaser offsets by the display origin), padded for forgiving taps.
   const pad = 16;
