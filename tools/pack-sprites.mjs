@@ -103,7 +103,6 @@ const EXTRA_SHEETS = {
   "chest-opening": { url: "assets/pirate/chest-opening.png", frameWidth: 214, frameHeight: 204, frames: 5, fps: 12, repeat: 0 },
   "chest-open": { url: "assets/pirate/chest-open.png", frameWidth: 217, frameHeight: 203, frames: 4, fps: 6, repeat: -1 },
   "chest-closing": { url: "assets/pirate/chest-closing.png", frameWidth: 216, frameHeight: 206, frames: 4, fps: 12, repeat: 0 },
-  "cannon-idle": { url: "assets/pirate/cannon-idle.png", frameWidth: 272, frameHeight: 201, frames: 4, fps: 6, repeat: -1 },
   "cannon-fire": { url: "assets/pirate/cannon-fire.png", frameWidth: 271, frameHeight: 207, frames: 5, fps: 16, repeat: 0 },
   "cannon-smoke": { url: "assets/pirate/cannon-smoke.png", frameWidth: 309, frameHeight: 223, frames: 4, fps: 10, repeat: 0 },
 };

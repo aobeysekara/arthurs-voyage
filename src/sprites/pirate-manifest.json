@@ -240,14 +240,6 @@
       "fps": 12,
       "repeat": 0
     },
-    "cannon-idle": {
-      "url": "assets/pirate/cannon-idle.png",
-      "frameWidth": 272,
-      "frameHeight": 201,
-      "frames": 4,
-      "fps": 6,
-      "repeat": -1
-    },
     "cannon-fire": {
       "url": "assets/pirate/cannon-fire.png",
       "frameWidth": 271,
