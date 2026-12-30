@@ -1,58 +1,31 @@
 import Phaser from "phaser";
 
-// Arthur is an authored captain sprite with the parrot, cutlass, spyglass and eye
-// patch drawn into the frames. Idle frames are ~256px tall; scale down to hero size.
-const HEIGHT_SCALE = 0.54;
-
 export class Arthur extends Phaser.GameObjects.Sprite {
-  private bob: Phaser.Tweens.Tween;
-
-  constructor(scene: Phaser.Scene, x: number, y: number, scale = 1) {
-    super(scene, x, y, "captain-idle");
+  constructor(scene: Phaser.Scene, x: number, ground: number, scale = 1) {
+    super(scene, x, ground, "captain-idle");
     scene.add.existing(this);
-    const sc = scale * HEIGHT_SCALE;
-    this.setScale(sc);
+    this.setOrigin(0.5, 0.975).setScale(0.54 * scale);
+    scene.add.ellipse(x, ground, 76 * scale, 12 * scale, 0x160c09, 0.32).setDepth(-1);
     this.play("captain-idle");
+    this.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.play("captain-idle"));
 
-    // Soft contact shadow at his feet (stays put while he bobs).
-    scene.add
-      .ellipse(x, y + this.displayHeight * 0.42, this.displayWidth * 0.42, 12 * scale, 0x000000, 0.22)
-      .setDepth(this.depth - 1);
-
-    this.bob = scene.tweens.add({
-      targets: this,
-      y: "-=6",
-      duration: 1100,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
-
-    // Occasionally raise the spyglass to scan the horizon.
     scene.time.addEvent({
       delay: 7000,
       loop: true,
       callback: () => {
-        if (this.anims.getName() !== "captain-idle") return;
-        this.play("captain-telescope");
-        this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.play("captain-idle"));
+        if (this.anims.getName() === "captain-idle") this.play("captain-telescope");
       },
     });
   }
 
   cheer(): void {
-    this.bob.pause();
-    this.play("captain-attack");
-    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      this.play("captain-idle");
-      this.bob.resume();
-    });
+    this.play("captain-cheer");
     this.scene.tweens.add({
       targets: this,
-      y: "-=36",
-      duration: 240,
+      y: this.y - this.displayHeight * 0.23,
+      delay: 100,
+      duration: 245,
       yoyo: true,
-      repeat: 1,
       ease: "Quad.easeOut",
     });
   }

@@ -1,69 +1,39 @@
 import Phaser from "phaser";
-import { COLOURS_CSS, FONT_FAMILY, TEXTURES } from "../config";
+import { FONT_FAMILY } from "../config";
+import type { Cell } from "../ui/spellingLayout";
 
 export class LetterTile extends Phaser.GameObjects.Container {
-  readonly letter: string;
   placed = false;
-  homeX: number;
-  homeY: number;
-  private restScale = 1;
-  private readonly image: Phaser.GameObjects.Image;
+  private readonly restScale: number;
 
   constructor(
     scene: Phaser.Scene,
-    x: number,
-    y: number,
-    letter: string,
+    private readonly home: Cell,
+    readonly letter: string,
     onTap: (tile: LetterTile) => void,
   ) {
-    super(scene, x, y);
-    this.letter = letter;
-    this.homeX = x;
-    this.homeY = y;
+    super(scene, home.x, home.y);
+    this.restScale = home.size / 96;
 
-    this.image = scene.add.image(0, 0, TEXTURES.tile);
-    const label = scene.add.text(0, 0, letter, {
+    const image = scene.add.image(0, 0, "ivory-tile").setDisplaySize(96, 96);
+    const label = scene.add.text(3, 2, letter, {
       fontFamily: FONT_FAMILY,
-      fontSize: "40px",
-      color: COLOURS_CSS.black,
-    });
-    label.setOrigin(0.5);
+      fontSize: "54px",
+      color: "#092439",
+    }).setOrigin(0.5);
 
-    this.add([this.image, label]);
-    this.setSize(this.image.width, this.image.height);
-    this.enableInput();
-    this.on("pointerover", () => !this.placed && this.setScale(this.restScale * 1.06));
-    this.on("pointerout", () => this.setScale(this.restScale));
-    this.on("pointerdown", () => onTap(this));
-
-    scene.add.existing(this);
-  }
-
-  setRestScale(scale: number): void {
-    this.restScale = scale;
-    this.setScale(scale);
-  }
-
-  private enableInput(): void {
-    const w = this.image.width;
-    const h = this.image.height;
-    // Top-left hit-area coords (Phaser offsets by the display origin), padded for easy tapping.
-    const pad = 14;
+    this.add([image, label]);
+    this.setSize(96, 96).setScale(this.restScale);
     this.setInteractive({
-      hitArea: new Phaser.Geom.Rectangle(-pad, -pad, w + pad * 2, h + pad * 2),
+      hitArea: new Phaser.Geom.Rectangle(-7, -7, 110, 110),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       useHandCursor: true,
     });
-  }
+    this.on("pointerover", () => !this.placed && this.setScale(this.restScale * 1.06));
+    this.on("pointerout", () => !this.placed && this.setScale(this.restScale));
+    this.on("pointerdown", () => onTap(this));
 
-  setEnabled(enabled: boolean): void {
-    if (enabled) {
-      this.enableInput();
-      this.setAlpha(1);
-    } else {
-      this.disableInteractive();
-      this.setAlpha(0.4);
-    }
+    scene.add.existing(this);
   }
 
   highlight(): void {
@@ -79,34 +49,38 @@ export class LetterTile extends Phaser.GameObjects.Container {
 
   returnHome(): void {
     this.placed = false;
-    this.setEnabled(true);
+    this.scene.tweens.killTweensOf(this);
     this.scene.tweens.add({
       targets: this,
-      x: this.homeX,
-      y: this.homeY,
+      x: this.home.x,
+      y: this.home.y,
+      scale: this.restScale,
       duration: 220,
       ease: "Back.easeOut",
     });
   }
 
-  animateTo(x: number, y: number, onComplete?: () => void): void {
+  animateTo(cell: Cell, onComplete: () => void): void {
+    this.placed = true;
+    this.scene.tweens.killTweensOf(this);
+    const scale = cell.size / 96;
     this.scene.tweens.add({
       targets: this,
-      x,
-      y,
+      x: cell.x,
+      y: cell.y,
+      scale,
       duration: 220,
       ease: "Back.easeOut",
       onComplete: () => {
-        // A little "thunk" squash on landing.
         this.scene.tweens.add({
           targets: this,
-          scaleY: this.restScale * 0.82,
-          scaleX: this.restScale * 1.12,
+          scaleY: scale * 0.82,
+          scaleX: scale * 1.12,
           duration: 90,
           yoyo: true,
           ease: "Quad.easeOut",
         });
-        onComplete?.();
+        onComplete();
       },
     });
   }

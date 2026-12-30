@@ -1,68 +1,77 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
+import { approach } from "../core/duel";
 
 export type HitResult = "hit" | "blocked" | "none";
 
-export interface FighterConfig {
+interface FighterConfig {
   scale: number;
-  speed: number;
   gap: number;
-  minGap: number;
   minX: number;
   maxX: number;
 }
 
+const STRIKE = 260;
+const ATTACK_FPS = 20;
+const RECOVERY = 640;
+
 export class Fighter {
   readonly sprite: Phaser.GameObjects.Sprite;
+  readonly facing: number;
   health = 100;
-  facing: number;
   koed = false;
   blocking = false;
 
-  private vx = 0;
+  private recoil = 0;
+  private stride = 0;
   private attackUntil = 0;
   private cooldownUntil = 0;
   private hitUntil = 0;
   private hitDue = 0;
-  private readonly base: number;
-  private readonly cfg: FighterConfig;
-  private readonly char: string;
   private currentAnim = "";
+  private readonly shadow: Phaser.GameObjects.Ellipse;
+  private readonly shield: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, char: string, facing: number, cfg: FighterConfig) {
-    this.char = char;
-    // The authored captain's frames are ~256px tall vs the bald rival's 67px, so
-    // it uses its own scale to read at a similar on-screen height.
-    const scl = char === "captain" ? cfg.scale * 0.26 : cfg.scale;
-    this.sprite = scene.add.sprite(x, y, `${char}-idle`).setOrigin(0.5, 0.9).setScale(scl);
-    this.facing = facing;
-    this.base = scl;
-    this.cfg = cfg;
-    this.sprite.setFlipX(facing < 0);
+  constructor(
+    scene: Phaser.Scene,
+    public x: number,
+    private readonly ground: number,
+    private readonly char: "captain" | "kraken",
+    private readonly cfg: FighterConfig,
+  ) {
+    this.facing = char === "captain" ? 1 : -1;
+    const s = cfg.scale;
+    this.shadow = scene.add.ellipse(x, ground, (char === "captain" ? 156 : 202) * s,
+      21 * s, 0x1e0c1d, 0.64).setDepth(-1);
+    this.sprite = scene.add.sprite(x, ground, `${char}-idle`)
+      .setOrigin(0.5, 0.975).setScale(0.79 * s).setFlipX(this.facing < 0);
+    this.shield = scene.add.image(x, ground, "duel-guard")
+      .setDisplaySize(62 * s, 62 * s).setVisible(false).setDepth(4);
     this.play("idle");
-  }
-
-  get x(): number {
-    return this.sprite.x;
   }
 
   private play(anim: string): void {
     const key = `${this.char}-${anim}`;
     if (this.currentAnim === key) return;
     this.currentAnim = key;
-    this.sprite.play(key, true);
+    this.sprite.play(anim === "attack" ? { key, frameRate: ATTACK_FPS } : key);
   }
 
-  canAct(now: number): boolean {
+  private canAct(now: number): boolean {
     return !this.koed && now >= this.hitUntil && now >= this.attackUntil;
   }
 
-  attack(now: number): boolean {
-    if (!this.canAct(now) || now < this.cooldownUntil) return false;
-    this.attackUntil = now + 260;
-    this.cooldownUntil = now + 640;
-    this.hitDue = now + 120;
+  recovery(now: number): number {
+    return Math.max(0, this.cooldownUntil - now) / RECOVERY;
+  }
+
+  attack(now: number): void {
+    if (!this.canAct(now) || now < this.cooldownUntil) return;
+    this.attackUntil = now + STRIKE;
+    this.cooldownUntil = now + RECOVERY;
+    const impactFrame = this.char === "captain" ? 2 : 3;
+    this.hitDue = now + impactFrame * 1000 / ATTACK_FPS;
     this.blocking = false;
-    return true;
+    this.play("attack");
   }
 
   setBlock(on: boolean, now: number): void {
@@ -70,72 +79,64 @@ export class Fighter {
   }
 
   consumeHit(now: number): boolean {
-    if (this.hitDue > 0 && now >= this.hitDue) {
-      this.hitDue = 0;
-      return true;
-    }
-    return false;
+    if (this.hitDue === 0 || now < this.hitDue) return false;
+    this.hitDue = 0;
+    return true;
   }
 
   takeHit(now: number, dmg: number, dir: number): HitResult {
     if (this.koed) return "none";
-    if (this.blocking) {
-      this.health = Math.max(0, this.health - 1);
-      this.vx = dir * this.cfg.speed * 0.7;
-      return "blocked";
+    const blocked = this.blocking;
+    this.health = Math.max(0, this.health - (blocked ? 1 : dmg));
+    this.koed = this.health === 0;
+    this.recoil = dir * this.cfg.scale * (blocked ? 8 : 36);
+    if (!blocked || this.koed) {
+      this.hitUntil = now + 320;
+      this.attackUntil = 0;
+      this.hitDue = 0;
+      this.blocking = false;
     }
-    this.health = Math.max(0, this.health - dmg);
-    this.hitUntil = now + 320;
-    this.attackUntil = 0;
-    this.hitDue = 0;
-    this.vx = dir * this.cfg.speed * 1.7;
-    if (this.health <= 0) this.koed = true;
-    return "hit";
+    return blocked ? "blocked" : "hit";
   }
 
-  update(dt: number, now: number, opp: Fighter): void {
-    if (!this.koed) this.facing = opp.x >= this.sprite.x ? 1 : -1;
-    const dist = Math.abs(opp.x - this.sprite.x);
-    if (this.koed || now < this.hitUntil) {
-      this.vx *= 0.86;
-    } else if (now < this.attackUntil || this.blocking) {
-      this.vx = 0;
-    } else {
-      this.vx = dist > this.cfg.gap ? this.facing * this.cfg.speed : 0;
-    }
-    let nx = Phaser.Math.Clamp(this.sprite.x + this.vx * dt, this.cfg.minX, this.cfg.maxX);
-    if (!this.koed && Math.abs(opp.x - nx) < this.cfg.minGap) {
-      nx = Phaser.Math.Clamp(opp.x - this.facing * this.cfg.minGap, this.cfg.minX, this.cfg.maxX);
-    }
-    this.sprite.x = nx;
-    this.applyPose(now);
+  update(dt: number, now: number, opponentX: number, over: boolean): void {
+    const { scale, gap, minX, maxX } = this.cfg;
+    const remaining = Math.abs(opponentX - this.x) - gap;
+    const step = this.canAct(now) && !this.blocking && !over
+      ? approach(remaining, scale, dt) : 0;
+    const push = this.recoil * (1 - Math.exp(-14 * dt));
+    this.recoil -= push;
+    this.x = Math.max(minX, Math.min(maxX, this.x + step * this.facing + push));
+    this.stride += step / (13 * scale);
+    this.shadow.x = this.x;
+    this.pose(now, step > 0 && remaining > 4 * scale);
   }
 
-  private applyPose(now: number): void {
-    const b = this.base;
-    let sx = b;
-    let sy = b;
-    let tint: number | null = null;
+  private pose(now: number, moving: boolean): void {
+    const s = this.cfg.scale;
+    let offset = 0;
+    let lift = 0;
+    this.sprite.clearTint();
     if (this.koed) {
       this.play("dead");
     } else if (now < this.hitUntil) {
       this.play("hit");
-      tint = 0xc24a3a;
+      const progress = 1 - (this.hitUntil - now) / 320;
+      lift = 9 * Math.sin(progress * Math.PI);
+      if (progress < 0.36) this.sprite.setTint(0xff9587);
     } else if (now < this.attackUntil) {
       this.play("attack");
+      const progress = 1 - (this.attackUntil - now) / STRIKE;
+      offset = (this.char === "captain" ? 14 : 28) * Math.sin(progress * Math.PI);
     } else if (this.blocking) {
       this.play("idle");
-      sx = b * 1.06;
-      sy = b * 0.86;
-      tint = 0x6f93c4;
-    } else if (Math.abs(this.vx) > 1) {
-      this.play("run");
+      this.sprite.setTint(0xabdbff);
     } else {
-      this.play("idle");
+      this.play(moving && this.char === "captain" ? "run" : "idle");
+      if (moving) lift = 4 * Math.abs(Math.sin(this.stride));
     }
-    this.sprite.setFlipX(this.facing < 0);
-    this.sprite.setScale(sx, sy);
-    if (tint === null) this.sprite.clearTint();
-    else this.sprite.setTint(tint);
+    this.sprite.setPosition(this.x + offset * this.facing * s, this.ground - lift * s);
+    this.shield.setVisible(this.blocking)
+      .setPosition(this.x + this.facing * 73 * s, this.ground - 86 * s);
   }
 }

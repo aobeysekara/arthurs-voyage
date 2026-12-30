@@ -18,17 +18,14 @@ if (!SRC) {
 const OUT_DIR = resolve("public/assets/pirate");
 mkdirSync(OUT_DIR, { recursive: true });
 
-// Arthur (the captain-* keys) is sliced from an AI sprite sheet by
-// tools/slice-captain.mjs (a clean authored sheet with the parrot drawn in). They
-// must already exist in public/assets/pirate/. #15 has no hurt/death pose, so
-// captain-hit/dead reuse the first idle frame (keeps a consistent on-screen size).
 const CAPTAIN_SHEETS = {
-  "captain-idle": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 5, fps: 6, repeat: -1 },
-  "captain-run": { url: "assets/pirate/arthur-run.png", frameWidth: 248, frameHeight: 252, frames: 5, fps: 10, repeat: -1 },
-  "captain-attack": { url: "assets/pirate/arthur-attack.png", frameWidth: 540, frameHeight: 235, frames: 4, fps: 14, repeat: 0 },
-  "captain-telescope": { url: "assets/pirate/arthur-telescope.png", frameWidth: 224, frameHeight: 239, frames: 5, fps: 8, repeat: 0 },
-  "captain-hit": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 1, fps: 12, repeat: 0 },
-  "captain-dead": { url: "assets/pirate/arthur-idle.png", frameWidth: 190, frameHeight: 256, frames: 1, fps: 8, repeat: 0 },
+  "captain-idle": { url: "assets/pirate/arthur-idle.png", frameWidth: 192, frameHeight: 256, frames: 4, fps: 10, repeat: -1 },
+  "captain-run": { url: "assets/pirate/arthur-run.png", frameWidth: 232, frameHeight: 256, frames: 4, fps: 12, repeat: -1 },
+  "captain-attack": { url: "assets/pirate/arthur-attack.png", frameWidth: 368, frameHeight: 256, frames: 4, fps: 20, repeat: 0 },
+  "captain-telescope": { url: "assets/pirate/arthur-telescope.png", frameWidth: 224, frameHeight: 256, frames: 4, fps: 10, repeat: 0 },
+  "captain-cheer": { url: "assets/pirate/arthur-cheer.png", frameWidth: 208, frameHeight: 256, frames: 2, fps: 10, repeat: 0 },
+  "captain-hit": { url: "assets/pirate/arthur-hit.png", frameWidth: 208, frameHeight: 256, frames: 1, fps: 12, repeat: 0 },
+  "captain-dead": { url: "assets/pirate/arthur-dead.png", frameWidth: 208, frameHeight: 256, frames: 1, fps: 8, repeat: 0 },
 };
 
 // Kraken + shark: sliced from clean pixel-art sheets by tools/slice-monster.mjs
@@ -59,6 +56,7 @@ const SHIP_SHEETS = {
 // Static scene art (single images), in assets/ root: the sunny-beach background
 // and the duel deck strip. Auto-loaded as images by pirate.ts.
 const SCENE_PROPS = {
+  "sunset": { url: "assets/sunset.png", width: 1846, height: 852 },
   beach: { url: "assets/beach.png", width: 1400, height: 646 },
   "beach-hero": { url: "assets/beach-hero.png", width: 1536, height: 556 },
   deck: { url: "assets/deck.png", width: 1846, height: 354 },
@@ -111,6 +109,15 @@ const EXTRA_SHEETS = {
 // Authored UI (icons, buttons, tile, slot), sliced by tools/slice-grid.mjs and
 // downscaled. Keys match the existing TEXTURES values so call sites are unchanged.
 const UI_PROPS = {
+  "duel-guard": { url: "assets/pirate/duel-guard.png", width: 180, height: 180 },
+  "duel-attack": { url: "assets/pirate/duel-attack.png", width: 180, height: 180 },
+  "duel-sunset": { url: "assets/pirate/duel-sunset.png", width: 1846, height: 852 },
+  "voyage-map": { url: "assets/pirate/voyage-map.png", width: 1536, height: 603 },
+  "voyage-logo": { url: "assets/pirate/voyage-logo.png", width: 960, height: 469 },
+  "listen": { url: "assets/pirate/listen.png", width: 144, height: 144 },
+  "clue-frame": { url: "assets/pirate/clue-frame.png", width: 144, height: 144 },
+  "chart-slot": { url: "assets/pirate/chart-slot.png", width: 144, height: 144 },
+  "ivory-tile": { url: "assets/pirate/ivory-tile.png", width: 144, height: 144 },
   "icon-back": { url: "assets/pirate/icon-back.png", width: 64, height: 60 },
   "icon-speaker": { url: "assets/pirate/icon-speaker.png", width: 64, height: 59 },
   "icon-mute": { url: "assets/pirate/icon-mute.png", width: 64, height: 59 },

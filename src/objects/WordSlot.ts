@@ -1,35 +1,17 @@
-import Phaser from "phaser";
-import { TEXTURES } from "../config";
+import type Phaser from "phaser";
+import type { Cell } from "../ui/spellingLayout";
 import type { LetterTile } from "./LetterTile";
 
 export class WordSlot {
-  readonly expected: string;
   tile: LetterTile | null = null;
   readonly image: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, expected: string) {
-    this.expected = expected;
-    this.image = scene.add.image(x, y, TEXTURES.slot);
-  }
-
-  get x(): number {
-    return this.image.x;
-  }
-
-  get y(): number {
-    return this.image.y;
-  }
-
-  get gameObject(): Phaser.GameObjects.Image {
-    return this.image;
+  constructor(scene: Phaser.Scene, readonly cell: Cell, readonly expected: string) {
+    this.image = scene.add.image(cell.x, cell.y, "chart-slot").setDisplaySize(cell.size, cell.size);
   }
 
   get filled(): boolean {
     return this.tile !== null;
-  }
-
-  setDisplaySize(size: number): void {
-    this.image.setDisplaySize(size, size);
   }
 
   flash(scene: Phaser.Scene, tint: number): void {

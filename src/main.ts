@@ -21,6 +21,7 @@ const game = new Phaser.Game({
   height: GAME_HEIGHT,
   backgroundColor: PALETTE.seaBottom,
   pixelArt: true,
+  input: { activePointers: 4 },
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: GAME_WIDTH,

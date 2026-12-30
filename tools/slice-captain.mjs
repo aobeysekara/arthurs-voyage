@@ -1,54 +1,36 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PNG } from "pngjs";
 
-const SRC = process.argv[2];
-const OUT = "public/assets/pirate";
-const img = PNG.sync.read(readFileSync(SRC));
-const W = img.width, H = img.height;
+const source = process.argv[2];
+const output = "public/assets/pirate";
 
-// flood-key checker bg
-const grey = (i) => { const r = img.data[i], g = img.data[i+1], b = img.data[i+2]; return Math.max(r,g,b)-Math.min(r,g,b) < 20 && Math.max(r,g,b) > 205; };
-for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
-const seen = new Uint8Array(W*H), st = [];
-for (let x=0;x<W;x++) st.push(x,(H-1)*W+x);
-for (let y=0;y<H;y++) st.push(y*W, y*W+W-1);
-while (st.length){ const p=st.pop(); if(seen[p]||!grey(p*4))continue; seen[p]=1; img.data[p*4+3]=0; const x=p%W,y=(p/W)|0; if(x>0)st.push(p-1); if(x<W-1)st.push(p+1); if(y>0)st.push(p-W); if(y<H-1)st.push(p+W); }
-const on = (x,y) => img.data[(y*W+x)*4+3] > 40;
+function pack(name, width, factor, baseline, centres, file = name, cuts = [0, 543, 1086, 1629, 2172]) {
+  const image = PNG.sync.read(readFileSync(join(source, file + ".png")));
+  const cell = Math.round(width / factor);
+  const height = Math.round(256 / factor);
+  const sheet = new PNG({ width: cell * centres.length, height });
 
-// explicit bands [y0,y1,count,anim,fps,repeat]
-const BANDS = [
-  [23,271,5,"idle",6,-1],
-  [291,535,5,"run",10,-1],
-  [567,794,4,"attack",14,0],
-  [812,1043,5,"telescope",8,0],
-];
+  centres.forEach((centre, index) => {
+    const y = Math.round(height * 0.975) - (Array.isArray(baseline) ? baseline[index] : baseline);
+    const left = centre - Math.floor(cell / 2);
+    const from = Math.max(left, cuts[index]);
+    const to = Math.min(left + cell, cuts[index + 1]);
+    PNG.bitblt(image, sheet, from, Math.max(0, -y), to - from,
+      Math.min(image.height + Math.min(0, y), height - Math.max(0, y)),
+      index * cell + from - left, Math.max(0, y));
+  });
 
-function splitBand(y0,y1,K){
-  const content=[];
-  for(let x=0;x<W;x++){let c=0;for(let y=y0;y<y1;y++)if(on(x,y))c++;content[x]=c>1;}
-  const first=content.indexOf(true),last=content.lastIndexOf(true);
-  const gaps=[];let s=-1;
-  for(let x=first;x<=last;x++){if(!content[x]){if(s<0)s=x;}else if(s>=0){gaps.push({mid:(s+x-1)>>1,w:x-s});s=-1;}}
-  const cuts=gaps.sort((a,b)=>b.w-a.w).slice(0,K-1).map(g=>g.mid).sort((a,b)=>a-b);
-  const edges=[first,...cuts,last+1];
-  const out=[];
-  for(let i=0;i<K;i++){const x0=edges[i],x1=edges[i+1];let a=x1,b=x0,c=y1,d=y0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(on(x,y)){if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y;}out.push({x:a,y:c,w:b-a+1,h:d-c+1});}
-  return out;
+  const path = join(output, `arthur-${name}.png`);
+  writeFileSync(path, PNG.sync.write(sheet));
+  execFileSync("sips", ["-z", "256", String(width * centres.length), path]);
 }
-function bodyCenter(b){const cnt=new Array(b.w).fill(0);for(let x=0;x<b.w;x++){let c=0;for(let y=0;y<b.h;y++)if(on(b.x+x,b.y+y))c++;cnt[x]=c;}const th=b.h*0.45;const xs=[];for(let x=0;x<b.w;x++)if(cnt[x]>th)xs.push(x);return xs.length?(xs[0]+xs[xs.length-1])/2:b.w/2;}
 
-const manifest={};
-for(const [y0,y1,K,anim,fps,repeat] of BANDS){
-  const boxes=splitBand(y0,y1,K);
-  const metas=boxes.map(b=>({b,cx:bodyCenter(b)}));
-  const maxL=Math.max(...metas.map(m=>m.cx)),maxR=Math.max(...metas.map(m=>m.b.w-m.cx));
-  const cellW=Math.ceil(maxL+maxR)+8,cellH=Math.max(...boxes.map(b=>b.h))+8,anchor=Math.round(maxL+4);
-  const strip=new PNG({width:cellW*K,height:cellH});
-  metas.forEach((m,i)=>{const b=m.b,ox=i*cellW+Math.round(anchor-m.cx),oy=cellH-4-b.h;
-    for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const sa=img.data[((b.y+y)*W+(b.x+x))*4+3];if(sa>40){const si=((b.y+y)*W+(b.x+x))*4,di=((oy+y)*strip.width+(ox+x))*4;strip.data[di]=img.data[si];strip.data[di+1]=img.data[si+1];strip.data[di+2]=img.data[si+2];strip.data[di+3]=sa;}}});
-  writeFileSync(join(OUT,`arthur-${anim}.png`),PNG.sync.write(strip));
-  manifest[`captain-${anim}`]={url:`assets/pirate/arthur-${anim}.png`,frameWidth:cellW,frameHeight:cellH,frames:K,fps,repeat};
-  console.log(`arthur-${anim}.png  ${K}f @ ${cellW}x${cellH}`);
-}
-console.log(JSON.stringify(manifest,null,2));
+pack("idle", 192, 244 / 673, 698, [274, 817, 1360, 1903]);
+pack("run", 232, 242 / 579, 655, [278, 808, 1364, 1886]);
+pack("attack", 368, 244 / 471, 600, [298, 822, 1298, 1916], "attack", [0, 540, 1086, 1680, 2172]);
+pack("telescope", 224, 244 / 608, 649, [250, 793, 1336, 1879]);
+pack("cheer", 208, 0.365, [708, 625], [260, 813], "reactions", [0, 520, 1086]);
+pack("hit", 208, 0.365, 708, [1360], "reactions", [1086, 1629]);
+pack("dead", 208, 0.365, 716, [1902], "reactions", [1629, 2172]);

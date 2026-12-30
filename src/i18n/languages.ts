@@ -16,8 +16,6 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
 export const LANGUAGE_ORDER: LanguageCode[] = ["en", "es", "fr"];
 
 export const UI_STRINGS = {
-  title: "ARTHUR'S VOYAGE",
-  subtitle: "Learn to Spell!",
   start: "START",
   chooseLanguage: "CHOOSE A LANGUAGE",
   chooseLevel: "CHOOSE YOUR VOYAGE",

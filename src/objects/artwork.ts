@@ -12,32 +12,14 @@ function toPointArray(flat: number[]): Phaser.Geom.Point[] {
 
 function drawCoin(g: Phaser.GameObjects.Graphics, size: number): void {
   const r = size / 2;
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillCircle(r, r, r);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillCircle(r, r, r - 4);
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillCircle(r, r, r - 10);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillCircle(r, r, r - 13);
-}
-
-function drawPorthole(g: Phaser.GameObjects.Graphics, size: number): void {
-  const r = size / 2;
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillCircle(r, r, r);
-  g.fillStyle(PALETTE.gold, 1);
-  g.fillCircle(r, r, r - 4);
-  g.fillStyle(PALETTE.goldDark, 1);
-  g.fillCircle(r, r, r - 10);
-  g.fillStyle(0x12262c, 1);
-  g.fillCircle(r, r, r - 16);
-  // Rivets around the rim.
-  g.fillStyle(PALETTE.cream, 0.9);
-  for (let i = 0; i < 8; i++) {
-    const a = (Math.PI * 2 * i) / 8;
-    g.fillCircle(r + Math.cos(a) * (r - 7), r + Math.sin(a) * (r - 7), 2.5);
-  }
+  g.fillStyle(0x361803).fillCircle(r, r, r);
+  g.fillStyle(0xc67113).fillCircle(r, r, r - 2);
+  g.fillStyle(0xffdf6a).fillCircle(r, r - 2, r - 3);
+  g.fillStyle(0xa55c0a).fillCircle(r, r - 1, r - 7);
+  g.fillStyle(0xffb731).fillCircle(r, r, r - 9);
+  g.fillStyle(0x99530c).fillPoints(toPointArray([22, 11, 29, 21, 22, 31, 15, 21]), true);
+  g.fillStyle(0xfff490).fillTriangle(22, 11, 22, 25, 15, 21);
+  g.fillStyle(0xfffbd0).fillRect(9, 6, 7, 3);
 }
 
 export function makeGlow(scene: Phaser.Scene): void {
@@ -61,7 +43,7 @@ export function makeGlow(scene: Phaser.Scene): void {
 export function emojiTexture(scene: Phaser.Scene, emoji: string): string {
   const key = `emoji:${emoji}`;
   if (scene.textures.exists(key)) return key;
-  const size = 46;
+  const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -69,7 +51,7 @@ export function emojiTexture(scene: Phaser.Scene, emoji: string): string {
   if (ctx) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `${Math.floor(size * 0.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.font = `${Math.floor(size * 0.9)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
     ctx.fillText(emoji, size / 2, size / 2 + size * 0.04);
   }
   scene.textures.addCanvas(key, canvas);
@@ -201,13 +183,12 @@ export function buildTextures(scene: Phaser.Scene): void {
   make(TEXTURES.flag, 50, 34, drawFlag);
   make(TEXTURES.shark, 72, 40, drawShark);
   make(TEXTURES.foam, 96, 28, drawFoam);
-  make(TEXTURES.porthole, 160, 160, (g) => drawPorthole(g, 160));
   makeGlow(scene);
 }
 
 function addBg(scene: Phaser.Scene, L: Layout): Phaser.GameObjects.Image {
   // Single static beach image, stretched to fill the window.
-  return scene.add.image(L.cx, L.cy, "beach").setDepth(-100).setDisplaySize(L.w, L.h);
+  return scene.add.image(L.w / 2, L.h / 2, "beach").setDepth(-100).setDisplaySize(L.w, L.h);
 }
 
 // The animated sunny beach is the background for every scene. Ships and sea
@@ -222,32 +203,6 @@ export function buildBackground(scene: Phaser.Scene, L: Layout): void {
   spawnKraken(scene, L, horizon);
   spawnShark(scene, L, horizon);
   spawnGulls(scene, L, horizon);
-}
-
-export function addFlagpole(scene: Phaser.Scene, x: number, baseY: number, height: number, scale: number): void {
-  scene.add.rectangle(x, baseY - height / 2, 5 * scale, height, PALETTE.woodDark).setDepth(-40);
-  scene.add.circle(x, baseY - height, 5 * scale, PALETTE.gold).setDepth(-40);
-  const flag = scene.add
-    .image(x + 2, baseY - height + 8 * scale, TEXTURES.flag)
-    .setOrigin(0, 0.5)
-    .setDepth(-40)
-    .setScale(scale);
-  scene.tweens.add({
-    targets: flag,
-    scaleX: { from: scale, to: scale * 0.82 },
-    duration: 700,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
-  scene.tweens.add({
-    targets: flag,
-    angle: { from: -2.5, to: 2.5 },
-    duration: 1100,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
 }
 
 // A whale (CC0 Pirate Bomb) surfacing in the deep sea, breaching now and then.

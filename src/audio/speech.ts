@@ -1,53 +1,59 @@
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { LANGUAGES, type LanguageCode } from "../i18n/languages";
 
-interface SpeakOptions {
-  pitch?: number;
-  rate?: number;
-}
-
-function utter(text: string, locale: string, pitch: number, rate: number): void {
-  void (async () => {
-    try {
-      await TextToSpeech.stop();
-      await TextToSpeech.speak({ text, lang: locale, rate, pitch });
-    } catch {
-      // Speech is best-effort: interruptions and missing voices are non-fatal.
-    }
-  })();
-}
-
-export function speak(text: string, lang: LanguageCode, opts: SpeakOptions = {}): void {
-  // A deeper, slightly slower delivery for a salty pirate flavour, while staying clear.
-  utter(text, LANGUAGES[lang].speechLocale, opts.pitch ?? 0.8, opts.rate ?? 0.85);
-}
-
 const CHEERS = [
-  "Arr! Well done, matey!",
-  "Yo ho! Ye spelled it right!",
-  "Shiver me timbers, ye did it!",
-  "Aye, a fine bit o' spellin'!",
+  ["well-done", "Well done, matey!"],
+  ["thats-it", "Aye, that’s it!"],
+  ["brilliant", "Brilliant, shipmate!"],
+  ["ye-did-it", "Ye did it!"],
 ];
 
 const TRY_AGAIN = [
-  "Arr, try again, matey!",
-  "Blimey, give it another go!",
-  "Avast! Have another try!",
+  ["try-again", "Try again, matey!"],
+  ["another-go", "Have another go!"],
+  ["nearly", "Nearly there, shipmate!"],
 ];
 
-function pick(list: string[]): string {
-  return list[Math.floor(Math.random() * list.length)];
+let clip: HTMLAudioElement | undefined;
+let request = 0;
+
+export function stopSpeech(): void {
+  request++;
+  clip?.pause();
+  clip = undefined;
+  void TextToSpeech.stop().catch(() => {});
 }
 
-// Gruff English pirate voice (deepest pitch the engines allow) for cheers and nudges.
-function speakPirate(phrase: string): void {
-  utter(phrase, "en-GB", 0.5, 0.8);
+async function play(text: string, lang: LanguageCode, recording?: string): Promise<void> {
+  stopSpeech();
+  const id = request;
+  if (recording) {
+    try {
+      clip = new Audio(`assets/voice/${recording}.wav`);
+      await clip.play();
+      return;
+    } catch {
+      if (id !== request) return;
+    }
+  }
+  await TextToSpeech.speak({
+    text, lang: LANGUAGES[lang].speechLocale, rate: 0.85, pitch: 0.8,
+  }).catch(() => {});
+}
+
+export function speak(text: string, lang: LanguageCode): void {
+  void play(text, lang, lang === "en" ? text.toLowerCase() : undefined);
+}
+
+function feedback(lines: string[][]): void {
+  const [recording, text] = lines[Math.floor(Math.random() * lines.length)];
+  void play(text, "en", recording);
 }
 
 export function speakCheer(): void {
-  speakPirate(pick(CHEERS));
+  feedback(CHEERS);
 }
 
 export function speakTryAgain(): void {
-  speakPirate(pick(TRY_AGAIN));
+  feedback(TRY_AGAIN);
 }

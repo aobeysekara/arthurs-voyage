@@ -14,13 +14,12 @@ export interface Level {
   difficulty: Difficulty;
   title: string;
   subtitle: string;
-  icon: string;
 }
 
 export const LEVELS: Record<Difficulty, Level> = {
-  easy: { difficulty: "easy", title: "CABIN BOY", subtitle: "Ages 3-5", icon: "⚓" },
-  medium: { difficulty: "medium", title: "FIRST MATE", subtitle: "Ages 6-8", icon: "🧭" },
-  hard: { difficulty: "hard", title: "CAPTAIN", subtitle: "Ages 8-10", icon: "🦜" },
+  easy: { difficulty: "easy", title: "CABIN BOY", subtitle: "Ages 3-5" },
+  medium: { difficulty: "medium", title: "FIRST MATE", subtitle: "Ages 6-8" },
+  hard: { difficulty: "hard", title: "CAPTAIN", subtitle: "Ages 8-10" },
 };
 
 export const LEVEL_ORDER: Difficulty[] = ["easy", "medium", "hard"];

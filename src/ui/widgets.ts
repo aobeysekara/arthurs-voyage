@@ -1,5 +1,21 @@
 import Phaser from "phaser";
-import { COLOURS_CSS, FONT_FAMILY, PALETTE } from "../config";
+import { COLOURS_CSS, FONT_FAMILY, PALETTE, TEXTURES } from "../config";
+
+export function treasureCounter(
+  scene: Phaser.Scene, right: number, y: number, scale: number, amount: number,
+): Phaser.GameObjects.Text {
+  const width = 106 * scale;
+  const frame = scene.add.graphics().setPosition(right - width, y).setScale(scale);
+  frame.fillStyle(0x271711).fillRoundedRect(18, -21, 88, 46, 14);
+  frame.fillStyle(0xffc555).fillRoundedRect(18, -20, 86, 41, 12);
+  frame.fillStyle(0x0b2234).fillRoundedRect(20, -17, 81, 35, 10);
+  scene.add.image(right - width + 23 * scale, y, TEXTURES.coin).setDisplaySize(49 * scale, 49 * scale);
+  return pixelText(scene, right - 31 * scale, y, String(amount), coinFontSize(amount, scale), "#ffe598");
+}
+
+export function coinFontSize(amount: number, scale: number): number {
+  return Math.floor(Math.min(23, 50 / String(amount).length) * scale);
+}
 
 export function pixelText(
   scene: Phaser.Scene,
@@ -150,26 +166,29 @@ export function holdButton(
   size: number,
   onPress?: () => void,
 ): HoldButton {
-  const image = scene.add.image(0, 0, "button-round").setDisplaySize(size, size);
-  const label = iconGlyph(scene, icon, size);
-  const container = scene.add.container(x, y, [image, label]);
+  const shadow = scene.add.circle(0, size * 0.05, size / 2, 0x160c14, 0.6);
+  const image = scene.add.image(0, 0, icon).setDisplaySize(size, size);
+  const container = scene.add.container(x, y, [shadow, image]);
   container.setSize(size, size);
   container.setInteractive({
-    hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size / 2 + 14),
+    hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size * 0.56),
     hitAreaCallback: Phaser.Geom.Circle.Contains,
     useHandCursor: true,
   });
   const state: HoldButton = { down: false, container };
-  const press = (): void => {
+  let owner: number | undefined;
+  const press = (pointer: Phaser.Input.Pointer): void => {
+    if (state.down) return;
+    owner = pointer.id;
     state.down = true;
-    image.setTexture("button-round-press");
-    container.setScale(0.92);
+    image.setDisplaySize(size * 0.91, size * 0.91).setY(size * 0.04);
     onPress?.();
   };
-  const release = (): void => {
+  const release = (pointer: Phaser.Input.Pointer): void => {
+    if (owner !== pointer.id) return;
+    owner = undefined;
     state.down = false;
-    image.setTexture("button-round");
-    container.setScale(1);
+    image.setDisplaySize(size, size).setY(0);
   };
   container.on("pointerdown", press);
   container.on("pointerup", release);
@@ -184,20 +203,35 @@ export function textButton(
   y: number,
   text: string,
   onClick: () => void,
-  options: { width?: number; height?: number; fontSize?: number; icon?: string } = {},
+  options: { width?: number; height?: number; fontSize?: number; icon?: string; primary?: boolean } = {},
 ): Phaser.GameObjects.Container {
   const width = options.width ?? 320;
   const height = options.height ?? 84;
   const fontSize = options.fontSize ?? 26;
 
   const image = scene.add.image(0, 0, "wood-button").setDisplaySize(width, height);
-  const label = pixelText(scene, 0, 0, text, fontSize, COLOURS_CSS.gold);
-  const parts: Phaser.GameObjects.GameObject[] = [image, label];
+  const parts: Phaser.GameObjects.GameObject[] = [image];
+  const ink = options.primary ? "#081d32" : "#fff0c6";
+  if (options.primary) {
+    const face = scene.add.graphics();
+    const end = width * 0.31;
+    const colours = [0xfff2b1, 0xffe584, 0xffdc66, 0xffd053, 0xffc440, 0xffad22, 0xd77a12];
+    colours.forEach((colour, i) => {
+      face.fillStyle(colour).fillRect(-end, height * (i - 3.5) * 0.11, end * 2, height * 0.11 + 1);
+    });
+    face.lineStyle(2, 0x8a4108).strokeRect(-end, -height * 0.39, end * 2, height * 0.78);
+    parts.push(face);
+  }
+  const label = pixelText(scene, 0, 0, text, fontSize, ink);
+  if (options.primary) label.setStroke(ink, 1).setShadow();
+  const iconSize = options.icon ? height * 0.34 : 0;
+  const gap = iconSize * 0.26;
+  label.setScale(Math.min(1, (width * 0.57 - iconSize - gap) / label.width));
+  parts.push(label);
   if (options.icon) {
-    const iconSize = height * 0.42;
-    const gap = iconSize * 0.35;
     const icon = scene.add.image(0, 0, options.icon).setDisplaySize(iconSize, iconSize);
-    icon.setX(-(label.width + gap + iconSize) / 2 + iconSize / 2);
+    if (options.primary) icon.setTintFill(0x081d32);
+    icon.setX(-(label.displayWidth + gap) / 2);
     label.setX((iconSize + gap) / 2);
     parts.push(icon);
   }

@@ -26,12 +26,14 @@ export class RewardScene extends SeaScene {
     const s = L.s;
     const data = this.rewardData;
 
-    signboard(this, L.cx, L.top + L.safeH * 0.12, L.safeW * 0.6, 70 * s);
-    goldText(this, L.cx, L.top + L.safeH * 0.11, UI_STRINGS.levelComplete, Math.min(34 * s, L.safeW / 16));
+    const headingY = L.top + L.safeH * 0.09;
+    const headingW = Math.min(L.safeW * 0.74, 620 * s);
+    signboard(this, L.cx, headingY, headingW, 62 * s);
+    goldText(this, L.cx, headingY, UI_STRINGS.levelComplete, headingW / 18);
 
     const chestX = L.cx - L.safeW * 0.16;
-    const chestY = L.cy - L.safeH * 0.04;
-    const chest = this.add.sprite(chestX, chestY, "chest-closed").setScale(0.9 * s).play("chest-closed");
+    const chestY = L.top + L.safeH * 0.38;
+    const chest = this.add.sprite(chestX, chestY, "chest-closed").setScale(0.76 * s).play("chest-closed");
     this.time.delayedCall(500, () => {
       chest.play("chest-opening");
       chest.once("animationcomplete", () => chest.play("chest-open"));
@@ -50,18 +52,19 @@ export class RewardScene extends SeaScene {
     firework(L.cx + L.safeW * 0.3, L.top + L.safeH * 0.22, 1300);
     firework(L.cx, L.top + L.safeH * 0.16, 1700);
 
-    new Arthur(this, L.cx + L.safeW * 0.2, chestY + L.safeH * 0.04, 1.1 * s);
+    new Arthur(this, L.cx + L.safeW * 0.16, chestY + 62 * s, s);
 
-    const starGap = Math.min(64 * s, L.safeW / (data.total + 1));
+    const starGap = Math.min(59 * s, L.safeW / (data.total + 1));
+    const starScale = starGap / 78;
     const startX = L.cx - (starGap * (data.total - 1)) / 2;
     for (let i = 0; i < data.total; i++) {
-      const star = this.add.image(startX + i * starGap, L.cy + L.safeH * 0.2, TEXTURES.star).setScale(0.9 * s);
+      const star = this.add.image(startX + i * starGap, L.top + L.safeH * 0.627, TEXTURES.star).setScale(starScale);
       star.setAlpha(0.2);
       if (i < data.stars) {
         this.tweens.add({
           targets: star,
           alpha: 1,
-          scale: { from: 0.2, to: 1.05 * s },
+          scale: { from: 0.2, to: starScale },
           delay: 700 + i * 180,
           duration: 320,
           ease: "Back.easeOut",
@@ -69,13 +72,14 @@ export class RewardScene extends SeaScene {
       }
     }
 
-    pixelText(this, L.cx, L.cy + L.safeH * 0.33, `${data.stars} / ${data.total}`, 26 * s, "#e0d2aa");
+    pixelText(this, L.cx, L.top + L.safeH * 0.747, `${data.stars} / ${data.total}`, 24 * s, "#fff2bf");
 
-    const btnW = Math.min(280 * s, L.safeW * 0.4);
-    textButton(this, L.cx - btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.playAgain, () =>
+    const btnW = Math.min(365 * s, L.safeW * 0.5);
+    const btnY = L.top + L.safeH * 0.9;
+    textButton(this, L.cx - btnW * 0.39, btnY, UI_STRINGS.playAgain, () =>
       this.transitionTo(SCENES.game), { width: btnW, height: 76 * s, fontSize: 22 * s, icon: TEXTURES.iconReplay });
-    textButton(this, L.cx + btnW * 0.62, L.bottom - L.safeH * 0.08, UI_STRINGS.back, () =>
-      this.transitionTo(SCENES.level), { width: btnW, height: 76 * s, fontSize: 22 * s, icon: TEXTURES.iconHome });
+    textButton(this, L.cx + btnW * 0.54, btnY, UI_STRINGS.back, () =>
+      this.transitionTo(SCENES.level), { width: btnW * 0.7, height: 76 * s, fontSize: 22 * s, icon: TEXTURES.iconHome });
 
     iconButton(this, L.left + 40 * s, L.top + 36 * s, TEXTURES.iconBack, () => this.transitionTo(SCENES.level), 66 * s);
   }
