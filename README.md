@@ -44,7 +44,7 @@ npm run build
 npm run preview
 ```
 
-The production files go into `dist/`. The game uses Phaser and TypeScript. Some sprites come from [Pixel Frog’s Pirate Bomb](https://pixelfrog-assets.itch.io/pirate-bomb). The game loads Press Start 2P from Google Fonts.
+The production files go into `dist/`. The game uses Phaser and TypeScript. It loads Press Start 2P from Google Fonts.
 
 ## Run on iOS
 
@@ -66,3 +66,11 @@ npx cap open ios
 ```
 
 Select the App scheme, choose a simulator or connected device and press Run. Repeat the build and sync commands after changing the game.
+
+## Licence
+
+The [MIT licence](LICENSE) covers the source code only.
+
+The rights holders reserve all rights to the original artwork, screenshots, voice recordings and music. This includes the musical composition encoded in `src/audio/music.ts`. The playback code uses the MIT licence.
+
+Third-party assets retain their own terms. Pixel Frog released [Pirate Bomb](https://pixelfrog-assets.itch.io/pirate-bomb) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [sprite packer](tools/pack-sprites.mjs) identifies the characters, props and tiles from that collection.
